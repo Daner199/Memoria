@@ -39,6 +39,8 @@ Si cambias la lógica de `shared/`, vuelve a compilarla con `npm run compilar:sh
 cd frontend && npm run test    # pruebas de la lógica del juego (Vitest)
 cd frontend && npm run lint    # revisión de código con ESLint
 cd backend && npm run lint
+# Prueba de precisión de clics en Phaser (requiere backend y frontend encendidos: npm run dev)
+cd frontend && npm run test:clics
 ```
 
 ## Estructura

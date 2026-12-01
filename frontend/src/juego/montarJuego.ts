@@ -25,9 +25,25 @@ export interface ControladorJuego {
   destruir(): void
 }
 
+/**
+ * Evento de ventana que App.vue dispara cuando termina una transición entre pantallas.
+ * Phaser guarda la posición del canvas; si la pantalla se movió durante la transición, hay que recalcularla.
+ */
+export const EVENTO_TRANSICION_TERMINADA = 'memoria:transicion-terminada'
+
 export function montarJuego(opciones: OpcionesJuego): ControladorJuego {
   const canal = new CanalJuego()
   const juego = new Phaser.Game(crearConfiguracionPhaser(opciones.contenedor))
+
+  // Recalcula el tamaño y la posición del canvas: al cargar, al cambiar el contenedor,
+  // y al terminar una transición de pantalla. Así Phaser no trabaja con medidas viejas.
+  const recalcular = (): void => {
+    juego.scale.refresh()
+  }
+  juego.events.once('ready', recalcular)
+  const observador = new ResizeObserver(recalcular)
+  observador.observe(opciones.contenedor)
+  window.addEventListener(EVENTO_TRANSICION_TERMINADA, recalcular)
 
   const contexto: ContextoJuego = {
     codigoTema: opciones.codigoTema,
@@ -45,11 +61,27 @@ export function montarJuego(opciones: OpcionesJuego): ControladorJuego {
     return valor instanceof EscenaTablero ? valor : null
   }
 
+  // Solo en desarrollo: permite a las pruebas automáticas leer dónde está cada carta. No existe en producción.
+  if (import.meta.env.DEV) {
+    Object.assign(window, {
+      memoriaDepuracion: () => escenaTablero()?.depuracion() ?? null,
+      // Posición del canvas que Phaser tiene guardada para convertir clics (puede quedar desfasada).
+      memoriaEscala: () => {
+        const b = juego.scale.canvasBounds
+        return { x: b.x, y: b.y, width: b.width, height: b.height }
+      },
+    })
+  }
+
   return {
     canal,
     pausar: () => escenaTablero()?.pausar(),
     reanudar: () => escenaTablero()?.reanudar(),
     reiniciar: () => escenaTablero()?.reiniciarPartida(),
-    destruir: () => juego.destroy(true),
+    destruir: () => {
+      observador.disconnect()
+      window.removeEventListener(EVENTO_TRANSICION_TERMINADA, recalcular)
+      juego.destroy(true)
+    },
   }
 }

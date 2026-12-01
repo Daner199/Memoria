@@ -8,6 +8,7 @@
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests",
+    "test:clics": "node pruebas/e2e/precisionClics.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
@@ -32,6 +33,7 @@
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
+    "puppeteer-core": "24.43.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

@@ -7,6 +7,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     layout?: 'autenticacion' | 'principal' | 'juego'
     requiereSesion?: boolean
+    /** 'fundido' no usa desplazamiento (necesario en la pantalla de juego). */
+    transicion?: 'pagina' | 'fundido'
   }
 }
 
@@ -42,7 +44,7 @@ const enrutador = createRouter({
       path: '/jugar/:tema/:dificultad',
       name: 'juego',
       component: () => import('../vistas/VistaJuego.vue'),
-      meta: { layout: 'juego', requiereSesion: true },
+      meta: { layout: 'juego', requiereSesion: true, transicion: 'fundido' },
     },
     {
       path: '/resultado',

@@ -17,6 +17,8 @@ export interface OpcionesTablero {
 
 export class TableroVisual {
   private readonly cartasVisuales = new Map<number, Carta>()
+  /** Centro de cada carta en su posición fija (no cambia con las animaciones). */
+  private readonly posicionesFijas = new Map<number, { x: number; y: number }>()
   private readonly escena: Phaser.Scene
   private readonly opciones: OpcionesTablero
 
@@ -38,6 +40,7 @@ export class TableroVisual {
         opciones.claveReverso,
       )
       this.cartasVisuales.set(carta.id, visual)
+      this.posicionesFijas.set(carta.id, { x, y })
     })
   }
 
@@ -89,6 +92,30 @@ export class TableroVisual {
 
   obtener(idCarta: number): Carta | undefined {
     return this.cartasVisuales.get(idCarta)
+  }
+
+  /**
+   * Carta que contiene el punto (x, y) en coordenadas del juego, o undefined.
+   * Usa el rectángulo FIJO de cada carta: no cambia cuando la carta gira, tiembla o pulsa.
+   */
+  cartaEnPunto(x: number, y: number): number | undefined {
+    const mitad = this.opciones.diseno.tamanoCarta / 2
+    for (const [id, centro] of this.posicionesFijas) {
+      if (Math.abs(x - centro.x) <= mitad && Math.abs(y - centro.y) <= mitad) {
+        return id
+      }
+    }
+    return undefined
+  }
+
+  /** Datos fijos de cada carta, para depuración y pruebas: id, centro y lado. */
+  posicionesFijasDeCartas(): Array<{ id: number; x: number; y: number; tamano: number }> {
+    return [...this.posicionesFijas.entries()].map(([id, p]) => ({
+      id,
+      x: p.x,
+      y: p.y,
+      tamano: this.opciones.diseno.tamanoCarta,
+    }))
   }
 
   /** Las dos cartas de un mismo par (para marcarlas juntas). */

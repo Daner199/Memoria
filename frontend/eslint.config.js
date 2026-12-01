@@ -11,6 +11,11 @@ export default tseslint.config(
   tseslint.configs.recommended,
   pluginVue.configs['flat/recommended'],
   {
+    // Pruebas de extremo a extremo: son scripts de Node que también leen la página del navegador.
+    files: ['pruebas/e2e/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     // Los componentes base de la interfaz tienen nombres de una palabra (Avatar, Modal, Tarjeta...),
     // porque así están definidos en el CLAUDE.md (Módulo 7). Esta excepción solo aplica a componentes/ui/.
     files: ['src/componentes/ui/**/*.vue'],

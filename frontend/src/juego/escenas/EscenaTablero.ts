@@ -12,7 +12,6 @@ import {
 } from '@memoria-viva/juego'
 import { ALTO_JUEGO, ANCHO_JUEGO } from '../configuracionPhaser'
 import { CLAVE_ESCENA_TABLERO, leerContexto, type ContextoJuego } from '../contexto'
-import { Carta } from '../entidades/Carta'
 import { calcularDisenoTablero } from '../entidades/disenoTablero'
 import { TableroVisual } from '../entidades/Tablero'
 import { reproducirSonido } from '../sonidos'
@@ -23,6 +22,15 @@ const ALTO_GLOBO = 120
 const DURACION_GLOBO_MS = 3500
 /** Lo que dura el giro de una carta (ver Carta.ts), más un margen. */
 const DURACION_GIRO_PAR_MS = 280
+
+/** Convierte la posición de un clic en pantalla a coordenadas del juego (900 × 640), sea cual sea el zoom o el tamaño. */
+function puntoDeJuego(canvas: HTMLCanvasElement, evento: PointerEvent): { x: number; y: number } {
+  const rect = canvas.getBoundingClientRect()
+  return {
+    x: ((evento.clientX - rect.left) / rect.width) * ANCHO_JUEGO,
+    y: ((evento.clientY - rect.top) / rect.height) * ALTO_JUEGO,
+  }
+}
 
 export class EscenaTablero extends Phaser.Scene {
   private contexto: ContextoJuego | null = null
@@ -66,14 +74,18 @@ export class EscenaTablero extends Phaser.Scene {
       this.bloqueadaPorReparto = false
     })
 
-    this.input.on(
-      'gameobjectdown',
-      (_puntero: Phaser.Input.Pointer, objeto: Phaser.GameObjects.GameObject) => {
-        if (objeto instanceof Carta) {
-          this.voltear(objeto.idCarta)
-        }
-      },
-    )
+    // Clics: se leen del evento nativo del canvas y se convierten a coordenadas del juego con el rectángulo
+    // que tiene el canvas en ese momento. No dependemos de cachés ni de zonas interactivas que se mueven.
+    const canvas = this.game.canvas
+    const alPresionar = (evento: PointerEvent): void => {
+      const punto = puntoDeJuego(canvas, evento)
+      const id = this.tablero?.cartaEnPunto(punto.x, punto.y)
+      if (id !== undefined) this.voltear(id)
+    }
+    canvas.addEventListener('pointerdown', alPresionar)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      canvas.removeEventListener('pointerdown', alPresionar)
+    })
 
     // Contador de segundos. Se detiene mientras la partida está pausada.
     this.time.addEvent({
@@ -83,6 +95,19 @@ export class EscenaTablero extends Phaser.Scene {
         if (!this.pausada) this.segundosJugados += 1
       },
     })
+  }
+
+  /** Estado visible del tablero para depuración (solo desarrollo y pruebas automáticas). */
+  depuracion(): {
+    cartas: Array<{ id: number; x: number; y: number; tamano: number; mostrandoCara: boolean }>
+  } {
+    const tablero = this.tablero
+    return {
+      cartas: (tablero?.posicionesFijasDeCartas() ?? []).map((c) => ({
+        ...c,
+        mostrandoCara: tablero?.obtener(c.id)?.estaMostrandoCara ?? false,
+      })),
+    }
   }
 
   /** Pausa la partida: no se pueden voltear cartas y el tiempo deja de correr. */

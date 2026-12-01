@@ -55,12 +55,7 @@ export class Carta extends Phaser.GameObjects.Container {
     hijos.push(this.cara, this.borde)
     this.add(hijos)
 
-    this.setSize(tamano, tamano)
-    this.setInteractive(
-      new Phaser.Geom.Rectangle(-tamano / 2, -tamano / 2, tamano, tamano),
-      Phaser.Geom.Rectangle.Contains,
-    )
-    if (this.input) this.input.cursor = 'pointer'
+    // La carta no es interactiva: los clics se resuelven en EscenaTablero con el rectángulo fijo de cada carta.
 
     escena.add.existing(this)
   }

@@ -23,6 +23,16 @@ body {
   transform: translateY(-8px);
 }
 
+/* Transición sin desplazamiento (pantalla de juego): solo cambia la opacidad. */
+.fundido-enter-active,
+.fundido-leave-active {
+  transition: opacity 200ms ease;
+}
+.fundido-enter-from,
+.fundido-leave-to {
+  opacity: 0;
+}
+
 /* Ventanas emergentes y avisos. */
 .desvanecer-enter-active,
 .desvanecer-leave-active {
