@@ -17,11 +17,11 @@ describe('calcularPuntaje', () => {
   })
 
   it('aplica la fórmula: pares×100 − 10×fallos + bonus de racha + bonus de tiempo', () => {
-    // 6 pares × 100 = 600; fallos = 6 − 6 = 0; racha 6 → 25×5 = 125; tiempo 0 → 300.
-    expect(calcularPuntaje({ pares: 6, intentos: 6, rachaMaxima: 6, tiempoSegundos: 0 })).toBe(1025)
-    // 6 pares, 10 intentos → 4 fallos → −40; racha 1 → 0; tiempo 100 → 200. Total 600 − 40 + 200 = 760.
+    // 6 pares × 100 = 600; fallos = 0; racha 6 → 25×5 = 125; tiempo 0 → (6×8 − 0)×2 = 96. Total 821.
+    expect(calcularPuntaje({ pares: 6, intentos: 6, rachaMaxima: 6, tiempoSegundos: 0 })).toBe(821)
+    // 6 pares, 10 intentos → 4 fallos → −40; racha 1 → 0; tiempo 100 → (48 − 100) < 0 → 0. Total 560.
     expect(calcularPuntaje({ pares: 6, intentos: 10, rachaMaxima: 1, tiempoSegundos: 100 })).toBe(
-      760,
+      560,
     )
   })
 
@@ -33,6 +33,13 @@ describe('calcularPuntaje', () => {
       tiempoSegundos: 5000,
     })
     expect(sinTiempo).toBe(600)
+  })
+
+  it('el bonus de tiempo depende de los pares: 8 por par, menos los segundos, por 2', () => {
+    // 8 pares: (64 − 20) × 2 = 88. Sin fallos ni racha: 800 + 88 = 888.
+    expect(calcularPuntaje({ pares: 8, intentos: 8, rachaMaxima: 1, tiempoSegundos: 20 })).toBe(888)
+    // En el límite (segundos = pares×8) el bonus es 0.
+    expect(calcularPuntaje({ pares: 8, intentos: 8, rachaMaxima: 1, tiempoSegundos: 64 })).toBe(800)
   })
 })
 

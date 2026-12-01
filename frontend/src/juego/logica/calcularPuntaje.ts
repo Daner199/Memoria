@@ -1,9 +1,6 @@
 // Calcula el puntaje y las estrellas de una partida ganada, según las reglas del Módulo 3.
 // Son funciones puras. El backend (Módulo 5) vuelve a calcular lo mismo para evitar trampas.
 
-/** Puntos de bonus de tiempo: 300 puntos si se termina en 0 s, y baja un punto por segundo. */
-export const BONUS_TIEMPO_MAXIMO = 300
-
 export interface DatosPuntaje {
   pares: number
   intentos: number
@@ -14,11 +11,12 @@ export interface DatosPuntaje {
 /**
  * Puntaje = pares×100 − 10×fallos + 25×(racha−1) + bonus de tiempo, sin bajar de 0.
  * fallos = intentos − pares (cada intento que no fue par).
+ * bonus de tiempo = max(0, pares×8 − segundos) × 2: más pares, más tiempo de bonus.
  */
 export function calcularPuntaje(datos: DatosPuntaje): number {
   const fallos = Math.max(0, datos.intentos - datos.pares)
   const bonusRacha = 25 * Math.max(0, datos.rachaMaxima - 1)
-  const bonusTiempo = Math.max(0, BONUS_TIEMPO_MAXIMO - datos.tiempoSegundos)
+  const bonusTiempo = Math.max(0, datos.pares * 8 - datos.tiempoSegundos) * 2
 
   const total = datos.pares * 100 - 10 * fallos + bonusRacha + bonusTiempo
   return Math.max(0, total)
