@@ -13,5 +13,8 @@ export default defineConfig({
   test: {
     include: ['pruebas/**/*.test.ts'],
     environment: 'node',
+    // En este equipo, el worker por defecto (forks) de Vitest 5 falla al cargar las pruebas.
+    // vmThreads funciona bien y no cambia las pruebas.
+    pool: 'vmThreads',
   },
 })
