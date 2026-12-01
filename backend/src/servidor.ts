@@ -5,6 +5,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import rutasAutenticacion from './rutas/rutasAutenticacion.js'
+import rutasJuego from './rutas/rutasJuego.js'
 import { manejarErrores } from './middlewares/manejarErrores.js'
 
 const app = express()
@@ -20,6 +21,7 @@ app.get('/api/salud', (_peticion, respuesta) => {
 })
 
 app.use('/api/auth', rutasAutenticacion)
+app.use('/api', rutasJuego)
 
 // Debe ir al final: atrapa los errores de todas las rutas anteriores.
 app.use(manejarErrores)
