@@ -39,7 +39,7 @@ export async function crearUsuario(
     if (!fila) throw new Error('El INSERT no devolvió el usuario creado.')
     return { id: fila.id_usuario, nombreUsuario: fila.nombre_usuario }
   } catch (error) {
-    // Si otro registro tomó el mismo nombre en el último instante, la base de datos lo rechaza.
+    // Si ya existe el nombre (sin distinguir mayúsculas), la base de datos lo rechaza con el índice único.
     if (esViolacionUnica(error)) {
       throw new ErrorApp(409, 'Ese nombre de usuario ya existe.')
     }
@@ -66,9 +66,11 @@ export async function verificarCredenciales(
     id_usuario: number
     nombre_usuario: string
     contrasena_hash: string
-  }>('SELECT id_usuario, nombre_usuario, contrasena_hash FROM usuario WHERE nombre_usuario = $1', [
-    nombreUsuario,
-  ])
+  }>(
+    // LOWER en ambos lados: "Ana" y "ana" son el mismo usuario (usa el índice usuario_nombre_lower_key).
+    'SELECT id_usuario, nombre_usuario, contrasena_hash FROM usuario WHERE LOWER(nombre_usuario) = LOWER($1)',
+    [nombreUsuario],
+  )
 
   const fila = rows[0]
   // Siempre hacemos una comparación bcrypt, exista o no el usuario, para que el tiempo no delate el caso.

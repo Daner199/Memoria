@@ -37,6 +37,10 @@ CREATE TABLE usuario (
   fecha_registro  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Ana, ana y ANA son el mismo usuario: el índice único sobre LOWER() lo garantiza en la base de datos.
+-- (El UNIQUE de arriba distingue mayúsculas; este índice es el que realmente cuenta.)
+CREATE UNIQUE INDEX usuario_nombre_lower_key ON usuario (LOWER(nombre_usuario));
+
 -- ------------------------------------------------------------
 -- tema: cada tema del juego (animales, frutas, fauna_bolivia...).
 -- 'codigo' es el nombre de su carpeta en frontend/public/assets/temas/.
