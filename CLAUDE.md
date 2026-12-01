@@ -197,18 +197,54 @@ y `SELECT * FROM vista_ranking;` funciona.
 
 ## MÓDULO 7: Pantallas en Vue
 
-**Pantallas:**
-1. **Login** y **Registro**
-2. **Menú**: elegir categoría (Genérico / Bolivia), tema (tarjetas con portada) y dificultad
-3. **Juego**: el canvas de Phaser + el HUD (intentos, tiempo, pares, racha, pausa, reiniciar, silenciar)
-4. **Resultado**: estrellas animadas, puntaje, logros nuevos y botones "Jugar otra vez" y "Menú"
-5. **Ranking**: filtros por tema y dificultad
-6. **Perfil**: historial de partidas y logros obtenidos o bloqueados
+**Objetivo:** las pantallas, la navegación y los componentes de interfaz. Consume la API del Módulo 5.
+
+**Layouts** (carpeta `layouts/`):
+- `LayoutAutenticacion.vue`: pantalla dividida. Izquierda: aguayo animado con el logo y el lema. Derecha: el formulario (slot).
+- `LayoutPrincipal.vue`: barra superior con logo, menú Inicio / Jugar / Ranking / Perfil (el activo resaltado), avatar con iniciales y botón salir. Debajo, la vista activa.
+- `LayoutJuego.vue`: pantalla completa, sin la barra del menú. La vista del juego pone su propio HUD.
+- El enrutador elige el layout con `meta.layout`: `'autenticacion' | 'principal' | 'juego'`. `App.vue` renderiza el layout que corresponda.
+- Las transiciones entre rutas se hacen en `App.vue` con `<Transition>`.
+
+**Vistas** (carpeta `vistas/`):
+
+| Vista | Ruta | Layout | Protegida |
+|---|---|---|---|
+| VistaLogin | /login | autenticacion | no |
+| VistaRegistro | /registro | autenticacion | no |
+| VistaInicio | /inicio | principal | sí |
+| VistaElegirTema | /jugar | principal | sí |
+| VistaJuego | /jugar/:tema/:dificultad | juego | sí |
+| VistaResultado | /resultado | principal | sí |
+| VistaRanking | /ranking | principal | no |
+| VistaPerfil | /perfil | principal | sí |
+| VistaNoEncontrada | cualquier otra ruta (404) | principal | no |
+
+La ruta `/` redirige a `/inicio`. Las rutas protegidas redirigen a `/login` si no hay sesión.
+Si ya hay sesión, `/login` y `/registro` redirigen a `/inicio`.
+
+**Diseño aprobado:**
+- **Login y registro:** pantalla dividida. Izquierda: aguayo con el logo y el lema "Juega, recuerda y conoce Bolivia". Derecha: formulario con botón amarillo `#F4B400`.
+- **Inicio:** barra superior (logo; Inicio, Jugar, Ranking, Perfil; avatar con iniciales en fucsia `#D6247F`; botón salir). Una tarjeta grande de bienvenida con el botón "Jugar ahora". Una tarjeta "Última partida" con sus estrellas. Una fila "Logros recientes" en píldoras; los bloqueados en gris con candado.
+- **Juego:** barra HUD arriba con tres grupos: volver + nombre del tema | intentos, tiempo, pares y racha | pausa, reiniciar y sonido. El tablero va centrado. Las cartas encontradas tienen borde verde `#2A9D8F`. El dato curioso aparece en un globo debajo del tablero (lo dibuja Phaser, Módulo 6).
+- **Íconos:** Tabler Icons (`@tabler/icons-vue`).
+
+**Componentes:**
+- `componentes/ui/`: base y reutilizables. BotonBase, CampoTexto, Tarjeta, Modal, Insignia, Avatar (iniciales), Cargando (skeletons), Notificacion (toast).
+- `componentes/menu/`: BarraSuperior, TarjetaBienvenida, TarjetaUltimaPartida, FilaLogrosRecientes, TarjetaTema, SelectorDificultad, FiltrosRanking.
+- `componentes/juego/`: HudJuego, ModalPausa.
+- `componentes/perfil/`: ResumenPerfil, TablaHistorial, GridLogros.
+- `composables/`: usarTemporizador (formatea y controla el tiempo), usarSonido (reproduce efectos y recuerda si está silenciado), usarNotificaciones (cola de toasts).
+
+**Extras obligatorios:**
+- **Transiciones** entre rutas (fundido y deslizamiento suave). El modo "reducir animaciones" del Módulo 8 las desactiva.
+- **Skeletons** (`componentes/ui/Cargando`) mientras cargan temas, ranking e historial.
+- **Toasts** para los logros nuevos, con `usarNotificaciones`. Aparecen al terminar la partida.
+- **Estados vacíos** con mensaje claro: ranking sin partidas, historial sin partidas y perfil sin logros.
 
 **Pinia:** `sesionStore` (usuario conectado) y `juegoStore` (intentos, pares, dificultad, tiempo, racha).
-Las rutas protegidas redirigen al login.
 
-**Listo cuando:** el flujo completo funciona: login → menú → jugar → resultado → ranking.
+**Listo cuando:** el flujo completo funciona: login → inicio → jugar → resultado → ranking, y el perfil muestra el historial y los logros.
 
 ---
 
