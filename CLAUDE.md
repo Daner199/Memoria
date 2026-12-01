@@ -10,14 +10,14 @@
 1. **Todo en español**: variables, funciones, archivos, carpetas, comentarios y mensajes.
 2. **Cada archivo empieza con un comentario corto** (2-4 líneas) que diga qué hace.
 3. **TypeScript estricto** (`strict: true`), sin `any`.
-4. La lógica del juego va en `frontend/src/juego/logica/` y **no usa Phaser ni Vue** (es lógica pura).
+4. La lógica del juego va en el paquete `shared/` (`@memoria-viva/juego`, en `shared/src/juego/logica/`) y **no usa Phaser, Vue ni Express** (es lógica pura). Frontend y backend la importan; nunca se copia.
 5. Al terminar cada módulo explica, en español sencillo:
    - qué archivos creaste y para qué sirve cada uno,
    - cómo probarlo paso a paso,
    - 3 preguntas que el profesor podría hacer, con su respuesta.
 6. Haz un commit de Git por módulo, por ejemplo: `feat: módulo 2 - base de datos`.
 
-**Tecnologías:** Vue 3 + Vite + TypeScript · Phaser 3 · Pinia · Vue Router · Tailwind CSS · Vitest ·
+**Tecnologías:** Vue 3 + Vite + TypeScript · Phaser 4 · Pinia · Vue Router · Tailwind CSS · Vitest ·
 Node.js + Express + TypeScript · PostgreSQL 16 (SQL puro con `pg`) · bcrypt · JWT · zod.
 
 ---
@@ -263,5 +263,28 @@ Si ya hay sesión, `/login` y `/registro` redirigen a `/inicio`.
 
 - README: qué es, tecnologías, instalación paso a paso, cómo ejecutar, cómo probar y capturas.
 - Diagrama de la base de datos.
+- Comando `npm run verificar:imagenes` (desde la raíz): lista las imágenes que faltan en cada tema, comparando `IMAGENES.md` con `frontend/public/assets/temas/`.
 - Sección **"Cómo agregar un tema nuevo"**: crear la carpeta `public/assets/temas/<codigo>/` con 12 imágenes,
   insertar el tema y sus 12 imágenes en la BD, y listo, sin tocar código.
+
+---
+
+## MÓDULO 10: Extras innovadores (opcionales)
+
+**Objetivo:** funciones extra que hacen el juego más divertido. Se hacen **después** del Módulo 9 y **uno a la vez**.
+Cada extra tiene su propia prueba. Si una regla depende del puntaje o de los logros, va en `shared/` para que el backend la use igual.
+
+| Extra | Qué hace | Detalle |
+|---|---|---|
+| **Pasaporte de Bolivia** | Sellos por cada tema boliviano ganado | Un sello por tema (fauna, lugares, comida). Con los 3 sellos, el pasaporte se muestra completo en el Perfil. Se apoya en el logro `orgullo_boliviano`. |
+| **Reto diario** | Un tablero igual para todos, cada día | El tema y la dificultad salen de la fecha, y la fecha es la semilla del azar de `generarTablero` (ya recibe `azar`). Una vez al día. Tiene su propio ranking del día. |
+| **Álbum de colección** | Las imágenes que el jugador ya encontró | Muestra las 72 imágenes: descubiertas a color y el resto en silueta. Se guarda en una tabla `usuario_imagen`. |
+| **Poderes Vistazo y Pista** | Dos ayudas por partida | **Vistazo**: muestra todas las cartas 1 segundo (−30 puntos). **Pista**: revela un par sin contar intento (−50 puntos). Cada uno se usa una vez por partida. El servidor recibe los usos y recalcula el puntaje. |
+| **Rangos** | Título según las victorias | **Aprendiz** (0) · **Viajero** (5) · **Explorador** (15) · **Guardián** (30) · **Amauta** (60). Función pura `calcularRango(victorias)` en `shared/`. |
+| **Duelo local** | Dos jugadores en el mismo equipo | Turnos alternos: gana quien tenga más pares. No guarda nada en el ranking. |
+| **Tarjeta para compartir** | Imagen con el resultado | Al ganar se genera una imagen (canvas) con tema, estrellas y puntaje. Se descarga, o se comparte con la Web Share API si el navegador la tiene. |
+| **Efecto holográfico** | Brillo que sigue al puntero | En la tarjeta de rango y en los logros. Solo CSS. Se desactiva con "reducir animaciones". |
+| **Cuenta 3-2-1** | Cuenta regresiva antes de empezar | Muestra 3, 2, 1 con sonido mientras se reparten las cartas. No se admiten clics durante la cuenta. |
+| **Música por tema** | Una melodía de fondo por categoría | Una pista suave para Genérico y otra para Bolivia. Se pausa con el botón de sonido. |
+
+**Listo cuando:** cada extra funciona en el flujo completo y tiene al menos una prueba de su lógica.
