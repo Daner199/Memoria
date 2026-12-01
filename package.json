@@ -1,0 +1,14 @@
+{
+  "name": "memoria-viva",
+  "version": "1.0.0",
+  "description": "Memoria Viva: comandos para trabajar con todo el proyecto desde la raíz",
+  "scripts": {
+    "instalar": "npm --prefix shared install && npm --prefix frontend install && npm --prefix backend install && npm install",
+    "compilar:shared": "npm --prefix shared run build",
+    "dev": "npm run compilar:shared && concurrently -n backend,frontend -c blue,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\""
+  },
+  "private": true,
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

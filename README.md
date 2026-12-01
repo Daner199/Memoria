@@ -11,26 +11,27 @@ logros, ranking y guardado de partidas.
 ## Instalación
 
 1. Instala Node.js 20 o más nuevo y PostgreSQL 16.
-2. Instala las dependencias en las dos carpetas:
+2. Desde la raíz del proyecto, instala todas las dependencias con un solo comando:
    ```bash
-   cd frontend && npm install
-   cd ../backend && npm install
+   npm run instalar
    ```
 3. En `backend/`, copia `.env.ejemplo` como `.env` y completa los valores.
+4. En PostgreSQL, crea la base `memoria_viva` y ejecuta en orden `backend/bd/01_esquema.sql`, `02_datos_iniciales.sql` y `03_vistas.sql`.
+   Si la base ya existía antes del Módulo 5, ejecuta también `backend/bd/04_usuario_sin_mayusculas.sql`.
 
 ## Cómo ejecutar
 
-En dos terminales:
+Desde la raíz, un solo comando compila `shared/` y levanta backend y frontend a la vez:
 
 ```bash
-# Terminal 1: backend (http://localhost:3000)
-cd backend && npm run dev
-
-# Terminal 2: frontend (http://localhost:5173)
-cd frontend && npm run dev
+npm run dev
 ```
 
-Comprobación rápida del backend: `GET http://localhost:3000/api/salud` debe responder `{ "estado": "ok" }`.
+- Backend: http://localhost:3000 (comprobación: `GET /api/salud` responde `{ "estado": "ok" }`)
+- Frontend: http://localhost:5173
+
+Para trabajar con una sola parte, también puedes usar `cd backend && npm run dev` o `cd frontend && npm run dev`.
+Si cambias la lógica de `shared/`, vuelve a compilarla con `npm run compilar:shared`.
 
 ## Cómo probar
 
@@ -46,6 +47,7 @@ cd backend && npm run lint
 memoria-cartas/
 ├── CLAUDE.md          instrucciones del proyecto
 ├── IMAGENES.md        lista de imágenes y sonidos
+├── shared/            lógica pura del juego (puntaje, logros, tablero), usada por frontend y backend
 ├── frontend/          aplicación Vue + Phaser
 └── backend/           API con Express y PostgreSQL
 ```
