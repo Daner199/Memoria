@@ -1,9 +1,11 @@
-// Servidor principal de Express: configura seguridad, cookies y las rutas de la API.
+// Servidor principal de Express: configura seguridad, cookies, las rutas de la API y los errores.
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
+import rutasAutenticacion from './rutas/rutasAutenticacion.js'
+import { manejarErrores } from './middlewares/manejarErrores.js'
 
 const app = express()
 
@@ -16,6 +18,11 @@ app.use(cookieParser())
 app.get('/api/salud', (_peticion, respuesta) => {
   respuesta.json({ estado: 'ok' })
 })
+
+app.use('/api/auth', rutasAutenticacion)
+
+// Debe ir al final: atrapa los errores de todas las rutas anteriores.
+app.use(manejarErrores)
 
 const puerto = Number(process.env.PUERTO ?? 3000)
 app.listen(puerto, () => {

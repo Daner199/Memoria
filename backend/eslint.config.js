@@ -11,6 +11,13 @@ export default tseslint.config(
   {
     files: ['**/*.ts'],
     languageOptions: { globals: globals.node },
+    rules: {
+      // Express exige 4 parámetros en los manejadores de error: los que no se usan empiezan con "_".
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
   },
   eslintConfigPrettier,
 )
