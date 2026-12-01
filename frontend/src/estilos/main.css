@@ -1,0 +1,8 @@
+/* Estilos globales: carga Tailwind CSS y define el fondo base de la aplicación. */
+@import 'tailwindcss';
+
+body {
+  margin: 0;
+  background: #0f1226;
+  color: #f5f5f7;
+}

@@ -1,0 +1,16 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Variables secretas: nunca subir el .env real (sí se sube .env.ejemplo)
+.env
+.env.*
+!.env.ejemplo
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
