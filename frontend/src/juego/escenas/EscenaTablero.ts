@@ -1,0 +1,254 @@
+// Escena del tablero: recibe los clics, aplica las reglas de @memoria-viva/juego y dibuja el resultado.
+// Phaser solo anima, reproduce sonidos y muestra el globo del dato curioso. Vue recibe los eventos por el canal.
+import Phaser from 'phaser'
+import {
+  TIEMPO_OCULTAR_MS,
+  calcularEstrellas,
+  crearEstadoJuego,
+  generarTablero,
+  ocultarCartasFalladas,
+  voltearCarta,
+  type EstadoJuego,
+} from '@memoria-viva/juego'
+import { ALTO_JUEGO, ANCHO_JUEGO } from '../configuracionPhaser'
+import { CLAVE_ESCENA_TABLERO, leerContexto, type ContextoJuego } from '../contexto'
+import { Carta } from '../entidades/Carta'
+import { calcularDisenoTablero } from '../entidades/disenoTablero'
+import { TableroVisual } from '../entidades/Tablero'
+import { reproducirSonido } from '../sonidos'
+import { CLAVE_REVERSO } from './EscenaBoot'
+
+/** Altura reservada abajo para el globo con el dato curioso. */
+const ALTO_GLOBO = 120
+const DURACION_GLOBO_MS = 3500
+/** Lo que dura el giro de una carta (ver Carta.ts), más un margen. */
+const DURACION_GIRO_PAR_MS = 280
+
+export class EscenaTablero extends Phaser.Scene {
+  private contexto: ContextoJuego | null = null
+  private estado: EstadoJuego | null = null
+  private tablero: TableroVisual | null = null
+  private pausada = false
+  private bloqueadaPorReparto = true
+  private segundosJugados = 0
+  private globo: Phaser.GameObjects.Container | null = null
+
+  constructor() {
+    super('EscenaTablero')
+  }
+
+  create(): void {
+    const contexto = leerContexto(this)
+    this.contexto = contexto
+    this.registry.set(CLAVE_ESCENA_TABLERO, this)
+    this.pausada = false
+    this.bloqueadaPorReparto = true
+    this.segundosJugados = 0
+
+    const cartas = generarTablero(contexto.imagenes, contexto.dificultad)
+    this.estado = crearEstadoJuego(cartas)
+
+    const diseno = calcularDisenoTablero(
+      contexto.dificultad.filas,
+      contexto.dificultad.columnas,
+      ANCHO_JUEGO,
+      ALTO_JUEGO - ALTO_GLOBO,
+    )
+    this.tablero = new TableroVisual(this, {
+      cartas,
+      diseno,
+      columnas: contexto.dificultad.columnas,
+      codigoTema: contexto.codigoTema,
+      claveReverso: CLAVE_REVERSO,
+      anchoEscena: ANCHO_JUEGO,
+    })
+    this.tablero.repartir(() => {
+      this.bloqueadaPorReparto = false
+    })
+
+    this.input.on(
+      'gameobjectdown',
+      (_puntero: Phaser.Input.Pointer, objeto: Phaser.GameObjects.GameObject) => {
+        if (objeto instanceof Carta) {
+          this.voltear(objeto.idCarta)
+        }
+      },
+    )
+
+    // Contador de segundos. Se detiene mientras la partida está pausada.
+    this.time.addEvent({
+      delay: 1000,
+      loop: true,
+      callback: () => {
+        if (!this.pausada) this.segundosJugados += 1
+      },
+    })
+  }
+
+  /** Pausa la partida: no se pueden voltear cartas y el tiempo deja de correr. */
+  pausar(): void {
+    if (this.pausada) return
+    this.pausada = true
+    this.time.paused = true
+    this.tweens.pauseAll()
+  }
+
+  reanudar(): void {
+    if (!this.pausada) return
+    this.pausada = false
+    this.time.paused = false
+    this.tweens.resumeAll()
+  }
+
+  /** Empieza una partida nueva con las mismas opciones (tema y dificultad). */
+  reiniciarPartida(): void {
+    this.scene.restart()
+  }
+
+  /**
+   * Voltea la carta con ese id, si la regla lo permite.
+   * Lo llaman los clics de Phaser y, si hace falta, otros controles de la pantalla.
+   */
+  voltear(idCarta: number): void {
+    const contexto = this.contexto
+    const estadoActual = this.estado
+    const tablero = this.tablero
+    if (!contexto || !estadoActual || !tablero) return
+    if (this.pausada || this.bloqueadaPorReparto) return
+
+    const { estado: nuevoEstado, eventos } = voltearCarta(estadoActual, idCarta)
+    if (nuevoEstado === estadoActual) return
+    this.estado = nuevoEstado
+
+    const carta = tablero.obtener(idCarta)
+    if (!carta) return
+    reproducirSonido('voltear')
+    void carta.voltear()
+
+    for (const evento of eventos) {
+      if (evento.tipo === 'pair-found') {
+        this.mostrarPar(tablero, evento.idPar, contexto)
+      }
+      if (evento.tipo === 'game-won') {
+        this.terminarPartida(nuevoEstado, contexto)
+      }
+    }
+
+    contexto.canal.emit('card-flipped', {
+      idCarta,
+      intentos: nuevoEstado.intentos,
+      racha: nuevoEstado.racha,
+      pares: nuevoEstado.pares,
+    })
+
+    // Si el tablero quedó bloqueado, la pareja no coincidió: la hace temblar y, después, la oculta.
+    if (
+      nuevoEstado.bloqueado &&
+      nuevoEstado.primeraCarta !== null &&
+      nuevoEstado.segundaCarta !== null
+    ) {
+      this.resolverFallo(tablero, nuevoEstado.primeraCarta, nuevoEstado.segundaCarta)
+    }
+  }
+
+  private mostrarPar(tablero: TableroVisual, idPar: number, contexto: ContextoJuego): void {
+    const estado = this.estado
+    if (!estado) return
+    reproducirSonido('par')
+
+    // Esperamos a que termine el giro de las cartas antes de animar el pulso (las dos usan la escala).
+    this.time.delayedCall(DURACION_GIRO_PAR_MS, () => {
+      for (const carta of tablero.delPar(idPar)) {
+        void carta.marcarEmparejada()
+      }
+    })
+
+    // El globo muestra el dato curioso; si el tema no tiene datos (temas genéricos), el nombre de la imagen.
+    const datos = estado.cartas.find((c) => c.idPar === idPar)
+    const texto = datos
+      ? (datos.imagen.datoCurioso ?? `¡Encontraste: ${datos.imagen.nombreMostrar}!`)
+      : null
+    this.mostrarGlobo(texto)
+
+    contexto.canal.emit('pair-found', {
+      idPar,
+      datoCurioso: datos?.imagen.datoCurioso ?? null,
+      racha: estado.racha,
+      pares: estado.pares,
+    })
+  }
+
+  private terminarPartida(estado: EstadoJuego, contexto: ContextoJuego): void {
+    const paresTotales = estado.cartas.length / 2
+    const estrellas = calcularEstrellas(paresTotales, estado.intentos)
+
+    reproducirSonido('victoria')
+    this.scene.launch('EscenaResultado', { estrellas })
+
+    contexto.canal.emit('game-won', {
+      intentos: estado.intentos,
+      pares: estado.pares,
+      rachaMaxima: estado.rachaMaxima,
+      tiempoSegundos: this.segundosJugados,
+      estrellas,
+    })
+  }
+
+  /** Tiembla las dos cartas que no coincidieron y, después de un momento, las vuelve a ocultar. */
+  private resolverFallo(tablero: TableroVisual, idA: number, idB: number): void {
+    reproducirSonido('fallo')
+    const a = tablero.obtener(idA)
+    const b = tablero.obtener(idB)
+    if (!a || !b) return
+    void a.temblar()
+    void b.temblar()
+
+    this.time.delayedCall(TIEMPO_OCULTAR_MS, () => {
+      if (!this.estado) return
+      this.estado = ocultarCartasFalladas(this.estado)
+      void a.ocultar()
+      void b.ocultar()
+    })
+  }
+
+  /** Muestra un globo debajo del tablero con el texto indicado. Desaparece solo. */
+  private mostrarGlobo(texto: string | null): void {
+    if (!texto) return
+    this.globo?.destroy()
+
+    const ancho = Math.min(ANCHO_JUEGO - 40, 620)
+    const alto = 78
+    const x = ANCHO_JUEGO / 2
+    const y = ALTO_JUEGO - ALTO_GLOBO / 2
+
+    const fondo = this.add.graphics()
+    fondo.fillStyle(0x1a1f3d, 0.95)
+    fondo.lineStyle(3, 0xf4b400, 1)
+    fondo.fillRoundedRect(-ancho / 2, -alto / 2, ancho, alto, 16)
+    fondo.strokeRoundedRect(-ancho / 2, -alto / 2, ancho, alto, 16)
+
+    const etiqueta = this.add
+      .text(0, 0, texto, {
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '18px',
+        color: '#F5F5F7',
+        align: 'center',
+        wordWrap: { width: ancho - 40 },
+      })
+      .setOrigin(0.5)
+
+    const globo = this.add.container(x, y, [fondo, etiqueta])
+    globo.setAlpha(0)
+    this.globo = globo
+
+    this.tweens.add({ targets: globo, alpha: 1, duration: 250 })
+    this.time.delayedCall(DURACION_GLOBO_MS, () => {
+      this.tweens.add({
+        targets: globo,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => globo.destroy(),
+      })
+    })
+  }
+}

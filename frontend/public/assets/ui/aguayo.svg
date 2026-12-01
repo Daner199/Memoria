@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Reverso de la carta: patrón de aguayo con rombos y franjas, dibujado en SVG (sin imágenes externas). -->
+  <defs>
+    <pattern id="aguayo" width="128" height="128" patternUnits="userSpaceOnUse">
+      <rect width="128" height="128" fill="#1A1F3D"/>
+      <polygon points="64,24 104,64 64,104 24,64" fill="#E63946"/>
+      <polygon points="64,44 84,64 64,84 44,64" fill="#F4B400"/>
+      <polygon points="0,-20 20,0 0,20 -20,0" fill="#2A9D8F"/>
+      <polygon points="128,-20 148,0 128,20 108,0" fill="#2A9D8F"/>
+      <polygon points="0,108 20,128 0,148 -20,128" fill="#2A9D8F"/>
+      <polygon points="128,108 148,128 128,148 108,128" fill="#2A9D8F"/>
+      <rect x="0" y="0" width="128" height="6" fill="#D6247F"/>
+      <rect x="0" y="122" width="128" height="6" fill="#6C3FC5"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="36" fill="url(#aguayo)"/>
+  <rect x="18" y="18" width="476" height="476" rx="24" fill="none" stroke="#F4B400" stroke-width="6"/>
+</svg>
