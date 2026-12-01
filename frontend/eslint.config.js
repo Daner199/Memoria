@@ -11,6 +11,12 @@ export default tseslint.config(
   tseslint.configs.recommended,
   pluginVue.configs['flat/recommended'],
   {
+    // Los componentes base de la interfaz tienen nombres de una palabra (Avatar, Modal, Tarjeta...),
+    // porque así están definidos en el CLAUDE.md (Módulo 7). Esta excepción solo aplica a componentes/ui/.
+    files: ['src/componentes/ui/**/*.vue'],
+    rules: { 'vue/multi-word-component-names': 'off' },
+  },
+  {
     files: ['**/*.ts', '**/*.vue'],
     languageOptions: {
       globals: globals.browser,

@@ -5,7 +5,7 @@ import { ANCHO_JUEGO, ALTO_JUEGO } from '../configuracionPhaser'
 import { claveImagen, leerContexto } from '../contexto'
 
 export const CLAVE_REVERSO = 'reverso-aguayo'
-const RUTA_REVERSO = 'assets/ui/aguayo.svg'
+const RUTA_REVERSO = '/assets/ui/aguayo.svg'
 /** Amarillo de la barra de progreso (#F4B400, el color de los botones principales). */
 const COLOR_BARRA = 0xf4b400
 
@@ -46,7 +46,7 @@ export class EscenaBoot extends Phaser.Scene {
     for (const imagen of contexto.imagenes) {
       this.load.image(
         claveImagen(contexto.codigoTema, imagen.nombreArchivo),
-        `assets/temas/${contexto.codigoTema}/${imagen.nombreArchivo}`,
+        `/assets/temas/${contexto.codigoTema}/${imagen.nombreArchivo}`,
       )
     }
   }
