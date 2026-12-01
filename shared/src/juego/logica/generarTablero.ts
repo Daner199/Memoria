@@ -1,6 +1,6 @@
 // Genera un tablero nuevo: elige las imágenes de los pares y mezcla las cartas.
 // Es lógica pura: el azar se recibe como parámetro para poder probarla de forma repetible.
-import type { Carta, Dificultad, ImagenTema } from '../../tipos/juego'
+import type { Carta, Dificultad, ImagenTema } from '../../tipos/juego.js'
 
 /** Mezcla una copia del arreglo con el algoritmo Fisher-Yates. */
 function mezclar<T>(lista: readonly T[], azar: () => number): T[] {

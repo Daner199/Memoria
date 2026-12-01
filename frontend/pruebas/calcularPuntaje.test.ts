@@ -1,9 +1,9 @@
 // Pruebas del puntaje, las estrellas y los logros (Vitest).
 // Cubren los casos 6 y 7 del Módulo 3, más la fórmula completa y las reglas de logros.
 import { describe, expect, it } from 'vitest'
-import { calcularEstrellas, calcularPuntaje } from '../src/juego/logica/calcularPuntaje'
-import { evaluarLogros } from '../src/juego/logica/evaluarLogros'
-import type { ResultadoPartida } from '../src/juego/logica/evaluarLogros'
+import { calcularEstrellas, calcularPuntaje } from '@memoria-viva/juego'
+import { evaluarLogros } from '@memoria-viva/juego'
+import type { ResultadoPartida } from '@memoria-viva/juego'
 
 describe('calcularPuntaje', () => {
   it('6. el puntaje nunca es negativo', () => {

@@ -1,0 +1,25 @@
+// Punto de entrada de @memoria-viva/juego: exporta la lógica y los tipos que usan frontend y backend.
+// Solo reexporta; aquí no hay lógica.
+export type * from './tipos/juego.js'
+
+export { generarTablero } from './juego/logica/generarTablero.js'
+export {
+  TIEMPO_OCULTAR_MS,
+  crearEstadoJuego,
+  ocultarCartasFalladas,
+  voltearCarta,
+} from './juego/logica/reglasPares.js'
+export {
+  calcularEstrellas,
+  calcularPuntaje,
+  type DatosPuntaje,
+} from './juego/logica/calcularPuntaje.js'
+export {
+  TEMAS_BOLIVIA,
+  TEMAS_GENERICOS,
+  TODOS_LOS_TEMAS,
+  evaluarLogros,
+  type CodigoLogro,
+  type HistorialJugador,
+  type ResultadoPartida,
+} from './juego/logica/evaluarLogros.js'

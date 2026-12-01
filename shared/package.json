@@ -1,0 +1,25 @@
+{
+  "name": "@memoria-viva/juego",
+  "version": "1.0.0",
+  "description": "Lógica pura del juego Memoria Viva: la usan el frontend (Vue + Phaser) y el backend (Express).",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

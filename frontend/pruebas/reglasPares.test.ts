@@ -1,12 +1,8 @@
 // Pruebas de las reglas para voltear cartas y comparar pares (Vitest).
 // Cubren los casos 1, 2, 4 y 5 del Módulo 3, más la ocultación de cartas que no coinciden.
 import { describe, expect, it } from 'vitest'
-import {
-  crearEstadoJuego,
-  ocultarCartasFalladas,
-  voltearCarta,
-} from '../src/juego/logica/reglasPares'
-import type { Carta, EstadoJuego, ImagenTema } from '../src/tipos/juego'
+import { crearEstadoJuego, ocultarCartasFalladas, voltearCarta } from '@memoria-viva/juego'
+import type { Carta, EstadoJuego, ImagenTema } from '@memoria-viva/juego'
 
 const imagen = (id: number): ImagenTema => ({
   id,

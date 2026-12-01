@@ -1,6 +1,6 @@
 // Reglas para voltear cartas y comparar pares, según el Módulo 3 de CLAUDE.md.
 // Cada función devuelve un estado nuevo (no modifica el anterior) y los eventos que produjo.
-import type { Carta, EstadoJuego, EventoJuego, ResultadoAccion } from '../../tipos/juego'
+import type { Carta, EstadoJuego, EventoJuego, ResultadoAccion } from '../../tipos/juego.js'
 
 /** Tiempo que las cartas que no coinciden permanecen volteadas (Phaser espera este tiempo). */
 export const TIEMPO_OCULTAR_MS = 900
@@ -86,7 +86,11 @@ export function voltearCarta(estado: EstadoJuego, idCarta: number): ResultadoAcc
       segundaCarta: null,
       bloqueado: false,
     }
-    eventos.push({ tipo: 'pair-found', idPar: carta.idPar, datoCurioso: carta.imagen.datoCurioso })
+    eventos.push({
+      tipo: 'pair-found',
+      idPar: carta.idPar,
+      datoCurioso: carta.imagen.datoCurioso,
+    })
     const totalPares = estado.cartas.length / 2
     if (pares === totalPares) {
       eventos.push({ tipo: 'game-won' })

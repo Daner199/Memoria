@@ -1,8 +1,8 @@
 // Pruebas de la generación del tablero (Vitest).
 // Cubren el caso 3 del Módulo 3: el tablero fácil tiene 12 cartas y cada imagen aparece 2 veces.
 import { describe, expect, it } from 'vitest'
-import { generarTablero } from '../src/juego/logica/generarTablero'
-import type { Dificultad, ImagenTema } from '../src/tipos/juego'
+import { generarTablero } from '@memoria-viva/juego'
+import type { Dificultad, ImagenTema } from '@memoria-viva/juego'
 
 const facil: Dificultad = { codigo: 'facil', filas: 3, columnas: 4 }
 
