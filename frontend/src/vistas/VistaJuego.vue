@@ -42,6 +42,12 @@ let datosPendientes: DatosPartidaEnvio | null = null
 
 const codigoTema = computed(() => String(ruta.params.tema))
 const codigoDificultad = computed(() => String(ruta.params.dificultad))
+/** Reto diario: la misma partida para todos, una vez al día (ruta /jugar/:tema/:dificultad?reto=1). */
+const esReto = computed(() => ruta.query.reto === '1')
+/** Semilla del tablero del reto (undefined en partidas normales). */
+let semilla: number | undefined
+/** Ids de las imágenes encontradas en esta partida (para el álbum). */
+const imagenesEncontradas: number[] = []
 
 function prepararMarcador(): void {
   if (!tema.value || !dificultad.value) return
@@ -69,8 +75,10 @@ function montar(): void {
       columnas: dificultad.value.columnas,
     },
     imagenes: tema.value.imagenes,
+    semilla,
   })
 
+  imagenesEncontradas.length = 0
   desuscripciones = [
     controlador.canal.on('card-flipped', (datos) => {
       juego.actualizarMarcador(datos)
@@ -78,6 +86,7 @@ function montar(): void {
     controlador.canal.on('pair-found', (datos) => {
       // pair-found no trae los intentos: conservamos el número que ya mostramos.
       juego.actualizarMarcador({ intentos: juego.intentos, racha: datos.racha, pares: datos.pares })
+      if (!imagenesEncontradas.includes(datos.idImagen)) imagenesEncontradas.push(datos.idImagen)
     }),
     controlador.canal.on('game-won', (datos) => {
       void terminarPartida(datos)
@@ -116,6 +125,28 @@ async function cargarPartida(): Promise<void> {
       return
     }
 
+    semilla = undefined
+    if (esReto.value) {
+      const [respuestaReto, respuestaProgreso] = await Promise.all([
+        apiJuego.retoHoy(),
+        apiJuego.progreso(),
+      ])
+      if (
+        respuestaReto.reto.codigoTema !== codigoTema.value ||
+        respuestaReto.reto.codigoDificultad !== codigoDificultad.value
+      ) {
+        fase.value = 'error'
+        mensajeError.value = 'Ese no es el reto de hoy. Entra desde el inicio para jugarlo.'
+        return
+      }
+      if (respuestaProgreso.progreso.retoHoyJugado) {
+        fase.value = 'error'
+        mensajeError.value = 'Ya jugaste el reto de hoy. Mañana hay otro, o juega un tema normal.'
+        return
+      }
+      semilla = respuestaReto.reto.semilla
+    }
+
     fase.value = 'jugando'
     await nextTick()
     montar()
@@ -137,6 +168,8 @@ async function terminarPartida(datos: EventosJuego['game-won']): Promise<void> {
     paresEncontrados: datos.pares,
     tiempoSegundos: datos.tiempoSegundos,
     rachaMaxima: datos.rachaMaxima,
+    esReto: esReto.value,
+    imagenesEncontradas: [...imagenesEncontradas],
   }
   fase.value = 'guardando'
   await enviarPartida()
@@ -184,7 +217,16 @@ function reanudar(): void {
 
 function reiniciar(): void {
   if (fase.value !== 'jugando') return
+  if (esReto.value) {
+    mostrar({
+      tipo: 'info',
+      titulo: 'El reto no se reinicia',
+      texto: 'Solo tienes un intento por día.',
+    })
+    return
+  }
   controlador?.reiniciar()
+  imagenesEncontradas.length = 0
   prepararMarcador()
   temporizador.reiniciar()
   temporizador.iniciar()

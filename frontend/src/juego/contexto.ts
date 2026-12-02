@@ -10,6 +10,8 @@ export interface ContextoJuego {
   dificultad: Dificultad
   imagenes: readonly ImagenTema[]
   canal: CanalJuego
+  /** Si viene, el tablero se genera con esta semilla (reto diario: mismas cartas para todos). */
+  semilla?: number
 }
 
 export const CLAVE_CONTEXTO = 'contextoJuego'

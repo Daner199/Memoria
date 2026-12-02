@@ -9,6 +9,13 @@ export {
   ocultarCartasFalladas,
   voltearCarta,
 } from './juego/logica/reglasPares.js'
+export { RANGOS, calcularRango, siguienteRango, type Rango } from './juego/logica/rangos.js'
+export {
+  crearAzarConSemilla,
+  retoDelDia,
+  semillaDelDia,
+  type RetoDiario,
+} from './juego/logica/reto.js'
 export {
   calcularEstrellas,
   calcularPuntaje,

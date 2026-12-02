@@ -7,7 +7,9 @@ import type {
   FilaRankingApi,
   LogroApi,
   PartidaHistorialApi,
+  ProgresoApi,
   RespuestaGuardarPartida,
+  RetoApi,
   UsuarioSesion,
 } from '../tipos/api'
 
@@ -88,4 +90,10 @@ export const apiJuego = {
       `/ranking?${new URLSearchParams({ tema: codigoTema, dificultad: codigoDificultad }).toString()}`,
     ),
   logros: () => pedir<{ logros: LogroApi[] }>('/logros/mios'),
+  progreso: () => pedir<{ progreso: ProgresoApi }>('/progreso/mio'),
+  retoHoy: () => pedir<{ reto: RetoApi }>('/reto/hoy'),
+  rankingDiario: (fecha?: string) =>
+    pedir<{ fecha: string; ranking: FilaRankingApi[] }>(
+      fecha ? `/ranking/diario?fecha=${fecha}` : '/ranking/diario',
+    ),
 }

@@ -23,6 +23,8 @@ const dificultad = ref('facil')
 const cargando = ref(true)
 const errorCarga = ref('')
 const filas = ref<FilaRankingApi[]>([])
+/** "tema": ranking por tema y dificultad. "reto": el top 10 del reto de hoy. */
+const modo = ref<'tema' | 'reto'>('tema')
 
 const opcionesDificultad = computed<OpcionFiltro[]>(() =>
   dificultades.value.map((nivel) => ({ codigo: nivel.codigo, nombre: nivel.nombre })),
@@ -41,11 +43,14 @@ async function cargarOpciones(): Promise<void> {
 }
 
 async function cargarRanking(): Promise<void> {
-  if (!tema.value) return
+  if (modo.value === 'tema' && !tema.value) return
   cargando.value = true
   errorCarga.value = ''
   try {
-    const respuesta = await apiJuego.ranking(tema.value, dificultad.value)
+    const respuesta =
+      modo.value === 'reto'
+        ? await apiJuego.rankingDiario()
+        : await apiJuego.ranking(tema.value, dificultad.value)
     filas.value = respuesta.ranking
   } catch (error) {
     filas.value = []
@@ -63,7 +68,7 @@ function jugarEsteTema(): void {
   void router.push({ name: 'juego', params: { tema: tema.value, dificultad: dificultad.value } })
 }
 
-watch([tema, dificultad], () => {
+watch([tema, dificultad, modo], () => {
   void cargarRanking()
 })
 
@@ -85,8 +90,28 @@ onMounted(async () => {
         <h1 class="text-3xl font-extrabold">Ranking</h1>
         <p class="mt-1 text-texto/70">Los mejores puntajes por tema y dificultad.</p>
       </div>
+      <div class="flex gap-2" role="group" aria-label="Qué ranking ver">
+        <button
+          type="button"
+          class="min-h-11 rounded-full px-4 text-sm font-semibold"
+          :class="modo === 'tema' ? 'bg-amarillo text-fondo' : 'bg-white/10 text-texto'"
+          :aria-pressed="modo === 'tema'"
+          @click="modo = 'tema'"
+        >
+          Por tema
+        </button>
+        <button
+          type="button"
+          class="min-h-11 rounded-full px-4 text-sm font-semibold"
+          :class="modo === 'reto' ? 'bg-amarillo text-fondo' : 'bg-white/10 text-texto'"
+          :aria-pressed="modo === 'reto'"
+          @click="modo = 'reto'"
+        >
+          Reto de hoy
+        </button>
+      </div>
       <FiltrosRanking
-        v-if="temas.length"
+        v-if="temas.length && modo === 'tema'"
         v-model:tema="tema"
         v-model:dificultad="dificultad"
         :temas="temas"
@@ -100,13 +125,19 @@ onMounted(async () => {
 
     <EstadoVacio
       v-else-if="filas.length === 0"
-      titulo="Aún no hay partidas en este tema"
-      texto="Juega esta dificultad y sé el primero en aparecer aquí."
+      :titulo="
+        modo === 'reto' ? 'Nadie ha jugado el reto de hoy' : 'Aún no hay partidas en este tema'
+      "
+      :texto="
+        modo === 'reto'
+          ? 'Sé el primero en jugarlo y aparece aquí.'
+          : 'Juega esta dificultad y sé el primero en aparecer aquí.'
+      "
     >
       <template #icono>
         <IconTrophy :size="32" />
       </template>
-      <BotonBase @click="jugarEsteTema">Jugar este tema</BotonBase>
+      <BotonBase v-if="modo === 'tema'" @click="jugarEsteTema">Jugar este tema</BotonBase>
     </EstadoVacio>
 
     <div v-else class="overflow-x-auto rounded-2xl border border-white/10">

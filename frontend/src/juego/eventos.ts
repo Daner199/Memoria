@@ -3,7 +3,14 @@
 /** Datos que viajan con cada evento. Incluyen el marcador para que Vue no tenga que calcularlo. */
 export interface EventosJuego {
   'card-flipped': { idCarta: number; intentos: number; racha: number; pares: number }
-  'pair-found': { idPar: number; datoCurioso: string | null; racha: number; pares: number }
+  'pair-found': {
+    idPar: number
+    /** Id de la imagen de ese par (para el álbum). */
+    idImagen: number
+    datoCurioso: string | null
+    racha: number
+    pares: number
+  }
   'game-won': {
     intentos: number
     pares: number

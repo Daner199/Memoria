@@ -29,6 +29,24 @@ export const esquemaPartida = z.object({
     .number({ error: 'La racha debe ser un número.' })
     .int({ error: 'La racha debe ser un número entero.' })
     .min(0, { error: 'La racha no puede ser negativa.' }),
+  esReto: z.boolean({ error: 'Indica si la partida es el reto del día.' }).default(false),
+  imagenesEncontradas: z
+    .array(
+      z
+        .number({ error: 'Cada imagen debe ser un número.' })
+        .int({ error: 'Cada imagen debe ser un número entero.' })
+        .positive({ error: 'Cada imagen debe ser un número válido.' }),
+      { error: 'Las imágenes encontradas deben ser una lista.' },
+    )
+    .max(72, { error: 'Demasiadas imágenes encontradas.' })
+    .default([]),
+})
+
+export const esquemaFechaReto = z.object({
+  fecha: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'La fecha debe tener el formato AAAA-MM-DD.' })
+    .optional(),
 })
 
 export const esquemaRanking = z.object({

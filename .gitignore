@@ -17,3 +17,6 @@ Thumbs.db
 
 # Fotos originales sin procesar (cualquier tamaño). El comando npm run procesar:imagenes las pasa a 512×512 WebP.
 imagenes-originales/
+
+# Respaldos de la base de datos (pg_dump). Contienen datos reales de usuarios: no subir.
+backend/bd/respaldos/

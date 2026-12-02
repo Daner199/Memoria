@@ -95,9 +95,48 @@ export interface DatosPartidaEnvio {
   paresEncontrados: number
   tiempoSegundos: number
   rachaMaxima: number
+  /** true si esta partida es el reto del día. */
+  esReto: boolean
+  /** Ids de las imágenes encontradas (álbum). */
+  imagenesEncontradas: number[]
 }
 
 export interface RespuestaGuardarPartida {
   partida: PartidaApi
   logrosNuevos: LogroNuevoApi[]
+}
+
+export interface RangoApi {
+  codigo: 'aprendiz' | 'viajero' | 'explorador' | 'guardian' | 'amauta'
+  nombre: string
+  minimo: number
+}
+
+export interface ImagenAlbumApi {
+  id: number
+  codigoTema: string
+  nombreTema: string
+  nombreArchivo: string
+  nombreMostrar: string
+  descubierta: boolean
+}
+
+export interface ProgresoApi {
+  victorias: number
+  rango: RangoApi
+  siguienteRango: RangoApi | null
+  victoriasParaSiguiente: number | null
+  album: {
+    total: number
+    descubiertas: number
+    imagenes: ImagenAlbumApi[]
+  }
+  retoHoyJugado: boolean
+}
+
+export interface RetoApi {
+  fecha: string
+  codigoTema: string
+  codigoDificultad: string
+  semilla: number
 }

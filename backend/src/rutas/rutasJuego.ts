@@ -6,7 +6,10 @@ import {
   obtenerDificultades,
   obtenerHistorial,
   obtenerLogros,
+  obtenerProgreso,
   obtenerRanking,
+  obtenerRankingDiario,
+  obtenerRetoHoy,
   obtenerTemas,
 } from '../controladores/controladorJuego.js'
 import { verificarSesion } from '../middlewares/verificarSesion.js'
@@ -18,6 +21,9 @@ rutasJuego.get('/dificultades', obtenerDificultades)
 rutasJuego.post('/partidas', verificarSesion, guardarNuevaPartida)
 rutasJuego.get('/partidas/mias', verificarSesion, obtenerHistorial)
 rutasJuego.get('/ranking', obtenerRanking)
+rutasJuego.get('/ranking/diario', obtenerRankingDiario)
+rutasJuego.get('/reto/hoy', obtenerRetoHoy)
+rutasJuego.get('/progreso/mio', verificarSesion, obtenerProgreso)
 rutasJuego.get('/logros/mios', verificarSesion, obtenerLogros)
 
 export default rutasJuego

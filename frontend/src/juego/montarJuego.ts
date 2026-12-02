@@ -14,6 +14,8 @@ export interface OpcionesJuego {
   colorAcento: string
   dificultad: Dificultad
   imagenes: readonly ImagenTema[]
+  /** Semilla opcional del tablero (reto diario). */
+  semilla?: number
 }
 
 export interface ControladorJuego {
@@ -46,6 +48,7 @@ export function montarJuego(opciones: OpcionesJuego): ControladorJuego {
     dificultad: opciones.dificultad,
     imagenes: opciones.imagenes,
     canal,
+    semilla: opciones.semilla,
   }
   juego.registry.set(CLAVE_CONTEXTO, contexto)
 

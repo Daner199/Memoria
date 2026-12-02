@@ -1,15 +1,17 @@
-<!-- Perfil: resumen del jugador, cuadrícula de logros (obtenidos y bloqueados) e historial de partidas. -->
+<!-- Perfil: resumen del jugador, rango, álbum de colección, logros e historial de partidas. -->
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import ResumenPerfil from '../componentes/perfil/ResumenPerfil.vue'
 import TablaHistorial from '../componentes/perfil/TablaHistorial.vue'
 import GridLogros from '../componentes/perfil/GridLogros.vue'
 import AjustesVisuales from '../componentes/perfil/AjustesVisuales.vue'
+import TarjetaRango from '../componentes/progreso/TarjetaRango.vue'
+import AlbumColeccion from '../componentes/progreso/AlbumColeccion.vue'
 import Tarjeta from '../componentes/ui/Tarjeta.vue'
 import { useSesionStore } from '../almacen/sesionStore'
 import { usarNotificaciones } from '../composables/usarNotificaciones'
 import { apiJuego } from '../servicios/api'
-import type { LogroApi, PartidaHistorialApi } from '../tipos/api'
+import type { LogroApi, PartidaHistorialApi, ProgresoApi } from '../tipos/api'
 
 const sesion = useSesionStore()
 const { mostrar } = usarNotificaciones()
@@ -17,6 +19,7 @@ const { mostrar } = usarNotificaciones()
 const cargando = ref(true)
 const partidas = ref<PartidaHistorialApi[]>([])
 const logros = ref<LogroApi[]>([])
+const progreso = ref<ProgresoApi | null>(null)
 
 const victorias = computed(() => partidas.value.filter((partida) => partida.completada).length)
 const mejorPuntaje = computed(() =>
@@ -26,9 +29,14 @@ const logrosObtenidos = computed(() => logros.value.filter((logro) => logro.obte
 
 onMounted(async () => {
   try {
-    const [historial, listaLogros] = await Promise.all([apiJuego.historial(), apiJuego.logros()])
+    const [historial, listaLogros, datosProgreso] = await Promise.all([
+      apiJuego.historial(),
+      apiJuego.logros(),
+      apiJuego.progreso(),
+    ])
     partidas.value = historial.partidas
     logros.value = listaLogros.logros
+    progreso.value = datosProgreso.progreso
   } catch {
     mostrar({
       tipo: 'error',
@@ -51,6 +59,23 @@ onMounted(async () => {
       :logros-obtenidos="logrosObtenidos"
       :logros-total="logros.length"
     />
+
+    <div v-if="progreso" class="grid gap-6 md:grid-cols-2">
+      <TarjetaRango
+        :rango="progreso.rango"
+        :victorias="progreso.victorias"
+        :siguiente="progreso.siguienteRango"
+        :victorias-para-siguiente="progreso.victoriasParaSiguiente"
+      />
+    </div>
+
+    <AlbumColeccion
+      v-if="progreso"
+      :imagenes="progreso.album.imagenes"
+      :total="progreso.album.total"
+      :descubiertas="progreso.album.descubiertas"
+    />
+    <Tarjeta v-else-if="cargando" class="h-40 animate-pulse" aria-hidden="true"></Tarjeta>
 
     <Tarjeta>
       <h2 class="mb-4 text-lg font-bold">Logros</h2>

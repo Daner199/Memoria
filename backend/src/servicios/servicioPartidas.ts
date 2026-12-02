@@ -6,6 +6,7 @@ import { conexion } from '../bd/conexion.js'
 import type { UsuarioSesion } from '../tipos/usuario.js'
 import { ErrorApp } from './errorApp.js'
 import { type LogroDesbloqueado, registrarLogros } from './servicioLogros.js'
+import { fechaDeHoy, retoDeFecha } from './servicioReto.js'
 
 export interface DatosPartida {
   codigoTema: string
@@ -14,6 +15,10 @@ export interface DatosPartida {
   paresEncontrados: number
   tiempoSegundos: number
   rachaMaxima: number
+  /** true si la partida es el reto del día (solo cuenta una vez por día). */
+  esReto: boolean
+  /** Ids de las imágenes que el jugador encontró (para el álbum). */
+  imagenesEncontradas: number[]
 }
 
 export interface PartidaGuardada {
@@ -110,6 +115,34 @@ async function guardarDentroDeTransaccion(
     throw new ErrorApp(400, 'La racha no puede ser mayor que los pares encontrados.')
   }
 
+  // Álbum: cada imagen una sola vez, no más imágenes que pares, y todas deben ser del tema de la partida.
+  if (new Set(datos.imagenesEncontradas).size !== datos.imagenesEncontradas.length) {
+    throw new ErrorApp(400, 'Hay imágenes repetidas en la partida.')
+  }
+  if (datos.imagenesEncontradas.length > datos.paresEncontrados) {
+    throw new ErrorApp(400, 'Hay más imágenes que pares encontrados.')
+  }
+  if (datos.imagenesEncontradas.length > 0) {
+    const { rows: delTema } = await cliente.query<{ id_imagen: number }>(
+      'SELECT id_imagen FROM imagen WHERE id_tema = $1 AND id_imagen = ANY($2::int[])',
+      [tema.id_tema, datos.imagenesEncontradas],
+    )
+    if (delTema.length !== datos.imagenesEncontradas.length) {
+      throw new ErrorApp(400, 'Alguna imagen no es de este tema.')
+    }
+  }
+
+  // Reto diario: el tema y la dificultad deben ser los de hoy.
+  let fechaReto: string | null = null
+  if (datos.esReto) {
+    const hoy = fechaDeHoy()
+    const reto = await retoDeFecha(hoy)
+    if (reto.codigoTema !== datos.codigoTema || reto.codigoDificultad !== datos.codigoDificultad) {
+      throw new ErrorApp(400, 'Esa no es la partida del reto de hoy.')
+    }
+    fechaReto = hoy
+  }
+
   const ganada = datos.paresEncontrados === paresTotales
   const puntaje = calcularPuntaje({
     pares: datos.paresEncontrados,
@@ -131,26 +164,46 @@ async function guardarDentroDeTransaccion(
     [usuario.id],
   )
 
-  const { rows: filasPartida } = await cliente.query<{ id_partida: number; fecha: Date }>(
-    `INSERT INTO partida (id_usuario, id_tema, id_dificultad, intentos, pares_encontrados,
-                          tiempo_segundos, racha_maxima, puntaje, estrellas, completada)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-     RETURNING id_partida, fecha`,
-    [
-      usuario.id,
-      tema.id_tema,
-      dificultad.id_dificultad,
-      datos.intentos,
-      datos.paresEncontrados,
-      datos.tiempoSegundos,
-      datos.rachaMaxima,
-      puntaje,
-      estrellas,
-      ganada,
-    ],
-  )
+  let filasPartida: { id_partida: number; fecha: Date }[]
+  try {
+    const resultado = await cliente.query<{ id_partida: number; fecha: Date }>(
+      `INSERT INTO partida (id_usuario, id_tema, id_dificultad, intentos, pares_encontrados,
+                            tiempo_segundos, racha_maxima, puntaje, estrellas, completada, reto_fecha)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       RETURNING id_partida, fecha`,
+      [
+        usuario.id,
+        tema.id_tema,
+        dificultad.id_dificultad,
+        datos.intentos,
+        datos.paresEncontrados,
+        datos.tiempoSegundos,
+        datos.rachaMaxima,
+        puntaje,
+        estrellas,
+        ganada,
+        fechaReto,
+      ],
+    )
+    filasPartida = resultado.rows
+  } catch (error) {
+    // El índice único de reto_fecha: un solo reto por usuario y día.
+    if (fechaReto && esViolacionUnica(error)) {
+      throw new ErrorApp(409, 'Ya jugaste el reto de hoy. Vuelve mañana por otro.')
+    }
+    throw error
+  }
   const insertada = filasPartida[0]
   if (!insertada) throw new Error('El INSERT no devolvió la partida guardada.')
+
+  if (datos.imagenesEncontradas.length > 0) {
+    await cliente.query(
+      `INSERT INTO usuario_imagen (id_usuario, id_imagen)
+       SELECT $1, UNNEST($2::int[])
+       ON CONFLICT (id_usuario, id_imagen) DO NOTHING`,
+      [usuario.id, datos.imagenesEncontradas],
+    )
+  }
 
   const codigosLogros = evaluarLogros(
     {
@@ -225,6 +278,37 @@ export async function historialDelUsuario(idUsuario: number): Promise<PartidaHis
     puntaje: fila.puntaje,
     estrellas: fila.estrellas,
     completada: fila.completada,
+    fecha: fila.fecha,
+  }))
+}
+
+/** Código de error de PostgreSQL para "violación de índice único". */
+function esViolacionUnica(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === '23505'
+}
+
+/** Top 10 del reto diario de una fecha ("AAAA-MM-DD"), de la vista vista_ranking_diario. */
+export async function rankingDiario(fecha: string): Promise<FilaRanking[]> {
+  const { rows } = await conexion.query<{
+    nombre_usuario: string
+    puntaje: number
+    estrellas: number
+    tiempo_segundos: number
+    fecha: Date
+  }>(
+    `SELECT nombre_usuario, puntaje, estrellas, tiempo_segundos, fecha
+     FROM vista_ranking_diario
+     WHERE fecha_reto = $1::date
+     ORDER BY puntaje DESC, tiempo_segundos ASC
+     LIMIT 10`,
+    [fecha],
+  )
+
+  return rows.map((fila) => ({
+    nombreUsuario: fila.nombre_usuario,
+    puntaje: fila.puntaje,
+    estrellas: fila.estrellas,
+    tiempoSegundos: fila.tiempo_segundos,
     fecha: fila.fecha,
   }))
 }

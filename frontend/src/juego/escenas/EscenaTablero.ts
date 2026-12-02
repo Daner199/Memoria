@@ -4,6 +4,7 @@ import Phaser from 'phaser'
 import {
   TIEMPO_OCULTAR_MS,
   calcularEstrellas,
+  crearAzarConSemilla,
   crearEstadoJuego,
   generarTablero,
   ocultarCartasFalladas,
@@ -57,7 +58,9 @@ export class EscenaTablero extends Phaser.Scene {
       ? 6
       : 1
 
-    const cartas = generarTablero(contexto.imagenes, contexto.dificultad)
+    // Con semilla (reto diario) el tablero sale igual para todos; sin ella, es al azar.
+    const azar = contexto.semilla !== undefined ? crearAzarConSemilla(contexto.semilla) : undefined
+    const cartas = generarTablero(contexto.imagenes, contexto.dificultad, azar)
     this.estado = crearEstadoJuego(cartas)
 
     const diseno = calcularDisenoTablero(
@@ -201,6 +204,7 @@ export class EscenaTablero extends Phaser.Scene {
 
     contexto.canal.emit('pair-found', {
       idPar,
+      idImagen: datos?.imagen.id ?? 0,
       datoCurioso: datos?.imagen.datoCurioso ?? null,
       racha: estado.racha,
       pares: estado.pares,
