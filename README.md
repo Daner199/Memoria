@@ -49,7 +49,9 @@ Si todavía no hay archivos de audio, el juego funciona igual: suenan tonos gene
 
 1. Pon tus fotos (jpg, png o webp, del tamaño que sea) en la carpeta del tema dentro de `imagenes-originales/`.
    Por ejemplo: `imagenes-originales/animales/leon.jpg`. Las carpetas son `animales`, `frutas`, `espacio`, `fauna_bolivia`, `lugares_bolivia` y `comida_bolivia`.
-2. Ponle al archivo el nombre de `IMAGENES.md` (sin importar la extensión: `leon.jpg` se guarda como `leon.webp`).
+2. Ponle al archivo el nombre que quieras, con mayúsculas, tildes o espacios: `León.png`, `Salar de Uyuni.jpg` o `Cóndor andino.jpg` sirven.
+   El comando lo busca en `IMAGENES.md` (en la columna "Archivo" y en la columna "Nombre") y lo guarda con el nombre oficial en minúsculas (`leon.webp`, `salar_uyuni.webp`, `condor.webp`).
+   Si una foto no coincide con ninguno de los dos nombres, no se guarda y el comando te la avisa.
 3. Corre:
    ```bash
    npm run procesar:imagenes
