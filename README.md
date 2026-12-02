@@ -45,6 +45,20 @@ npm run verificar:imagenes
 
 Si todavía no hay archivos de audio, el juego funciona igual: suenan tonos generados y no hay música. Sin errores, prometido.
 
+### Cómo cargar las fotos de los temas
+
+1. Pon tus fotos (jpg, png o webp, del tamaño que sea) en la carpeta del tema dentro de `imagenes-originales/`.
+   Por ejemplo: `imagenes-originales/animales/leon.jpg`. Las carpetas son `animales`, `frutas`, `espacio`, `fauna_bolivia`, `lugares_bolivia` y `comida_bolivia`.
+2. Ponle al archivo el nombre de `IMAGENES.md` (sin importar la extensión: `leon.jpg` se guarda como `leon.webp`).
+3. Corre:
+   ```bash
+   npm run procesar:imagenes
+   ```
+   El comando recorta cada foto cuadrada desde el centro, la deja en 512×512, la pasa a WebP (calidad 80) y la guarda en `frontend/public/assets/temas/<tema>/`.
+   Al final te dice qué imágenes siguen faltando, tema por tema.
+
+Las fotos originales no se suben a Git (la carpeta `imagenes-originales/` está en `.gitignore`), así que puedes dejarlas ahí sin miedo.
+
 ## Cómo probar
 
 ```bash

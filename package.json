@@ -6,10 +6,12 @@
     "instalar": "npm --prefix shared install && npm --prefix frontend install && npm --prefix backend install && npm install",
     "compilar:shared": "npm --prefix shared run build",
     "verificar:imagenes": "node scripts/verificarImagenes.mjs",
-    "dev": "npm run compilar:shared && concurrently -n backend,frontend -c blue,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\""
+    "dev": "npm run compilar:shared && concurrently -n backend,frontend -c blue,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "procesar:imagenes": "node scripts/procesarImagenes.mjs"
   },
   "private": true,
   "devDependencies": {
-    "concurrently": "^9.2.5"
+    "concurrently": "^9.2.5",
+    "sharp": "0.35.5"
   }
 }

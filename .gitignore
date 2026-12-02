@@ -14,3 +14,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Fotos originales sin procesar (cualquier tamaño). El comando npm run procesar:imagenes las pasa a 512×512 WebP.
+imagenes-originales/
