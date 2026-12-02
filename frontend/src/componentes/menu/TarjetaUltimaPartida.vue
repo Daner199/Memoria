@@ -38,12 +38,12 @@ defineProps<{ partida: PartidaHistorialApi | null; cargando: boolean }>()
 
       <div class="flex items-center gap-1" :aria-label="`${partida.estrellas} de 3 estrellas`">
         <template v-for="indice in 3" :key="indice">
-          <IconStarFilled v-if="indice <= partida.estrellas" :size="26" class="text-[#F4B400]" />
-          <IconStar v-else :size="26" class="text-[#F5F5F7]/25" />
+          <IconStarFilled v-if="indice <= partida.estrellas" :size="26" class="text-amarillo" />
+          <IconStar v-else :size="26" class="text-texto/25" />
         </template>
       </div>
 
-      <p class="text-sm text-[#F5F5F7]/70">
+      <p class="text-sm text-texto/70">
         {{ partida.puntaje }} puntos · {{ partida.intentos }} intentos ·
         {{ formatearFecha(partida.fecha) }}
       </p>

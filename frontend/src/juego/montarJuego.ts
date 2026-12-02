@@ -3,7 +3,7 @@
 import Phaser from 'phaser'
 import type { Dificultad, ImagenTema } from '@memoria-viva/juego'
 import { CLAVE_CONTEXTO, CLAVE_ESCENA_TABLERO, type ContextoJuego } from './contexto'
-import { CanalJuego } from './eventos'
+import { CanalJuego, EVENTO_TRANSICION_TERMINADA } from './eventos'
 import { crearConfiguracionPhaser } from './configuracionPhaser'
 import { EscenaTablero } from './escenas/EscenaTablero'
 
@@ -24,12 +24,6 @@ export interface ControladorJuego {
   reiniciar(): void
   destruir(): void
 }
-
-/**
- * Evento de ventana que App.vue dispara cuando termina una transición entre pantallas.
- * Phaser guarda la posición del canvas; si la pantalla se movió durante la transición, hay que recalcularla.
- */
-export const EVENTO_TRANSICION_TERMINADA = 'memoria:transicion-terminada'
 
 export function montarJuego(opciones: OpcionesJuego): ControladorJuego {
   const canal = new CanalJuego()

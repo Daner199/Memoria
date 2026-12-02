@@ -13,7 +13,7 @@ const medidas = { sm: 'size-8 text-xs', md: 'size-10 text-sm', lg: 'size-16 text
 
 <template>
   <span
-    class="inline-flex shrink-0 items-center justify-center rounded-full bg-[#D6247F] font-bold text-[#F5F5F7] shadow-md shadow-[#D6247F]/30"
+    class="inline-flex shrink-0 items-center justify-center rounded-full bg-fucsia font-bold text-texto shadow-md shadow-fucsia/30"
     :class="medidas[tamano]"
     role="img"
     :aria-label="`Avatar de ${nombre}`"

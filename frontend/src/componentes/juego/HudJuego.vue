@@ -1,7 +1,10 @@
-<!-- Barra HUD del juego: volver y nombre del tema | intentos, tiempo, pares y racha | pausa, reiniciar y sonido. -->
+<!-- Barra HUD del juego: volver y nombre del tema | intentos, tiempo, pares y racha | pausa, reiniciar,
+     música y efectos. La música y los efectos tienen botones separados. -->
 <script setup lang="ts">
 import {
   IconArrowLeft,
+  IconMusic,
+  IconMusicCancel,
   IconPlayerPause,
   IconRefresh,
   IconVolume,
@@ -16,6 +19,7 @@ defineProps<{
   totalPares: number
   racha: number
   silenciado: boolean
+  musicaSilenciada: boolean
 }>()
 
 const emit = defineEmits<{
@@ -23,17 +27,18 @@ const emit = defineEmits<{
   pausar: []
   reiniciar: []
   alternarSonido: []
+  alternarMusica: []
 }>()
 </script>
 
 <template>
   <header
-    class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#1A1F3D]/80 px-4 py-3 backdrop-blur"
+    class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-tarjeta/80 px-4 py-3 backdrop-blur"
   >
     <div class="flex items-center gap-3">
       <button
         type="button"
-        class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 text-sm text-[#F5F5F7]/80 hover:bg-white/10 hover:text-[#F5F5F7]"
+        class="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm text-texto/80 hover:bg-white/10 hover:text-texto"
         @click="emit('volver')"
       >
         <IconArrowLeft :size="18" />
@@ -44,27 +49,27 @@ const emit = defineEmits<{
 
     <dl class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
       <div class="flex gap-1.5">
-        <dt class="text-[#F5F5F7]/60">Intentos</dt>
+        <dt class="text-texto/60">Intentos</dt>
         <dd class="font-bold tabular-nums">{{ intentos }}</dd>
       </div>
       <div class="flex gap-1.5">
-        <dt class="text-[#F5F5F7]/60">Tiempo</dt>
+        <dt class="text-texto/60">Tiempo</dt>
         <dd class="font-bold tabular-nums">{{ tiempo }}</dd>
       </div>
       <div class="flex gap-1.5">
-        <dt class="text-[#F5F5F7]/60">Pares</dt>
+        <dt class="text-texto/60">Pares</dt>
         <dd class="font-bold tabular-nums">{{ pares }}/{{ totalPares }}</dd>
       </div>
       <div class="flex gap-1.5">
-        <dt class="text-[#F5F5F7]/60">Racha</dt>
-        <dd class="font-bold tabular-nums text-[#F4B400]">{{ racha }}</dd>
+        <dt class="text-texto/60">Racha</dt>
+        <dd class="font-bold tabular-nums text-amarillo">{{ racha }}</dd>
       </div>
     </dl>
 
     <div class="flex items-center gap-1">
       <button
         type="button"
-        class="cursor-pointer rounded-lg p-2 hover:bg-white/10"
+        class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10"
         aria-label="Pausar"
         title="Pausar"
         @click="emit('pausar')"
@@ -73,7 +78,7 @@ const emit = defineEmits<{
       </button>
       <button
         type="button"
-        class="cursor-pointer rounded-lg p-2 hover:bg-white/10"
+        class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10"
         aria-label="Reiniciar partida"
         title="Reiniciar"
         @click="emit('reiniciar')"
@@ -82,10 +87,21 @@ const emit = defineEmits<{
       </button>
       <button
         type="button"
-        class="cursor-pointer rounded-lg p-2 hover:bg-white/10"
-        :aria-label="silenciado ? 'Activar sonido' : 'Silenciar'"
+        class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10"
+        :aria-label="musicaSilenciada ? 'Prender la música' : 'Apagar la música'"
+        :aria-pressed="musicaSilenciada"
+        :title="musicaSilenciada ? 'Prender la música' : 'Apagar la música'"
+        @click="emit('alternarMusica')"
+      >
+        <IconMusicCancel v-if="musicaSilenciada" :size="20" />
+        <IconMusic v-else :size="20" />
+      </button>
+      <button
+        type="button"
+        class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10"
+        :aria-label="silenciado ? 'Prender los efectos' : 'Apagar los efectos'"
         :aria-pressed="silenciado"
-        :title="silenciado ? 'Activar sonido' : 'Silenciar'"
+        :title="silenciado ? 'Prender los efectos' : 'Apagar los efectos'"
         @click="emit('alternarSonido')"
       >
         <IconVolumeOff v-if="silenciado" :size="20" />

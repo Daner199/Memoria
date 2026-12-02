@@ -52,6 +52,10 @@ export class EscenaTablero extends Phaser.Scene {
     this.pausada = false
     this.bloqueadaPorReparto = true
     this.segundosJugados = 0
+    // Con "reducir animaciones", el tablero se mueve más rápido (menos tiempo de giro y de reparto).
+    this.tweens.timeScale = document.documentElement.classList.contains('reducir-animaciones')
+      ? 6
+      : 1
 
     const cartas = generarTablero(contexto.imagenes, contexto.dificultad)
     this.estado = crearEstadoJuego(cartas)
@@ -188,11 +192,11 @@ export class EscenaTablero extends Phaser.Scene {
       }
     })
 
-    // El globo muestra el dato curioso; si el tema no tiene datos (temas genéricos), el nombre de la imagen.
+    // El globo dice "¡Ahí está!" y el dato curioso; si el tema no tiene datos (genéricos), dice el nombre.
     const datos = estado.cartas.find((c) => c.idPar === idPar)
     const texto = datos
-      ? (datos.imagen.datoCurioso ?? `¡Encontraste: ${datos.imagen.nombreMostrar}!`)
-      : null
+      ? `¡Ahí está! ${datos.imagen.datoCurioso ?? `Es ${datos.imagen.nombreMostrar}.`}`
+      : '¡Ahí está!'
     this.mostrarGlobo(texto)
 
     contexto.canal.emit('pair-found', {
@@ -227,12 +231,34 @@ export class EscenaTablero extends Phaser.Scene {
     if (!a || !b) return
     void a.temblar()
     void b.temblar()
+    this.mostrarFrase('Uy, casi casi', (a.x + b.x) / 2, (a.y + b.y) / 2)
 
     this.time.delayedCall(TIEMPO_OCULTAR_MS, () => {
       if (!this.estado) return
       this.estado = ocultarCartasFalladas(this.estado)
       void a.ocultar()
       void b.ocultar()
+    })
+  }
+
+  /** Una frase corta que sube y se desvanece encima de las cartas (por ejemplo "Uy, casi casi"). */
+  private mostrarFrase(texto: string, x: number, y: number): void {
+    const frase = this.add
+      .text(x, y, texto, {
+        fontFamily: 'Fredoka, sans-serif',
+        fontSize: '30px',
+        color: '#F4B400',
+        stroke: '#0F1226',
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+    this.tweens.add({
+      targets: frase,
+      y: y - 60,
+      alpha: 0,
+      duration: 1100,
+      ease: 'Sine.easeOut',
+      onComplete: () => frase.destroy(),
     })
   }
 

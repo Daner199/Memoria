@@ -12,10 +12,10 @@ import { usarNotificaciones, type TipoAviso } from '../../composables/usarNotifi
 const { avisos, cerrar } = usarNotificaciones()
 
 const estilos: Record<TipoAviso, string> = {
-  exito: 'border-[#2A9D8F]/50',
-  error: 'border-[#E63946]/60',
+  exito: 'border-verde/50',
+  error: 'border-rojo/60',
   info: 'border-white/20',
-  logro: 'border-[#F4B400]/70 shadow-[#F4B400]/20',
+  logro: 'border-amarillo/70 shadow-amarillo/20',
 }
 </script>
 
@@ -29,34 +29,34 @@ const estilos: Record<TipoAviso, string> = {
       <div
         v-for="aviso in avisos"
         :key="aviso.id"
-        class="pointer-events-auto flex items-start gap-3 rounded-xl border bg-[#1A1F3D] p-4 shadow-xl"
+        class="pointer-events-auto flex items-start gap-3 rounded-xl border bg-tarjeta p-4 shadow-xl"
         :class="estilos[aviso.tipo]"
       >
         <IconTrophy
           v-if="aviso.tipo === 'logro'"
-          class="mt-0.5 shrink-0 text-[#F4B400]"
+          class="mt-0.5 shrink-0 text-amarillo"
           :size="24"
         />
         <IconCircleCheck
           v-else-if="aviso.tipo === 'exito'"
-          class="mt-0.5 shrink-0 text-[#2A9D8F]"
+          class="mt-0.5 shrink-0 text-verde"
           :size="24"
         />
         <IconAlertTriangle
           v-else-if="aviso.tipo === 'error'"
-          class="mt-0.5 shrink-0 text-[#E63946]"
+          class="mt-0.5 shrink-0 text-rojo"
           :size="24"
         />
-        <IconInfoCircle v-else class="mt-0.5 shrink-0 text-[#F5F5F7]/70" :size="24" />
+        <IconInfoCircle v-else class="mt-0.5 shrink-0 text-texto/70" :size="24" />
 
         <div class="min-w-0 flex-1">
-          <p class="font-semibold text-[#F5F5F7]">{{ aviso.titulo }}</p>
-          <p v-if="aviso.texto" class="text-sm text-[#F5F5F7]/70">{{ aviso.texto }}</p>
+          <p class="font-semibold text-texto">{{ aviso.titulo }}</p>
+          <p v-if="aviso.texto" class="text-sm text-texto/70">{{ aviso.texto }}</p>
         </div>
 
         <button
           type="button"
-          class="cursor-pointer rounded-md p-1 text-[#F5F5F7]/60 hover:bg-white/10 hover:text-[#F5F5F7]"
+          class="cursor-pointer rounded-md p-1 text-texto/60 hover:bg-white/10 hover:text-texto"
           aria-label="Cerrar aviso"
           @click="cerrar(aviso.id)"
         >

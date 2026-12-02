@@ -39,8 +39,8 @@ async function enviar(): Promise<void> {
 <template>
   <div class="flex flex-col gap-6">
     <div>
-      <h1 class="text-3xl font-extrabold">Bienvenido de nuevo</h1>
-      <p class="mt-2 text-[#F5F5F7]/70">Inicia sesión para seguir tu historial y tus logros.</p>
+      <h1 class="text-3xl font-extrabold">¡Qué bueno verte de nuevo!</h1>
+      <p class="mt-2 text-texto/70">Entra para seguir con tu historial y tus logros.</p>
     </div>
 
     <form class="flex flex-col gap-4" novalidate @submit.prevent="enviar">
@@ -58,20 +58,16 @@ async function enviar(): Promise<void> {
         autocompletar="current-password"
       />
 
-      <p
-        v-if="errorGeneral"
-        role="alert"
-        class="rounded-lg bg-[#E63946]/15 px-3 py-2 text-sm text-[#E63946]"
-      >
+      <p v-if="errorGeneral" role="alert" class="rounded-lg bg-rojo/15 px-3 py-2 text-sm text-rojo">
         {{ errorGeneral }}
       </p>
 
       <BotonBase tipo="submit" bloque :cargando="enviando">Entrar</BotonBase>
     </form>
 
-    <p class="text-center text-sm text-[#F5F5F7]/70">
+    <p class="text-center text-sm text-texto/70">
       ¿Aún no tienes cuenta?
-      <RouterLink to="/registro" class="font-semibold text-[#F4B400] hover:underline"
+      <RouterLink to="/registro" class="font-semibold text-amarillo hover:underline"
         >Regístrate</RouterLink
       >
     </p>

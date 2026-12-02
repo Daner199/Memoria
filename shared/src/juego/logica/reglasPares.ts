@@ -1,4 +1,4 @@
-// Reglas para voltear cartas y comparar pares, según el Módulo 3 de CLAUDE.md.
+// Reglas para voltear cartas y comparar pares, según el Módulo 3 de la guía del proyecto.
 // Cada función devuelve un estado nuevo (no modifica el anterior) y los eventos que produjo.
 import type { Carta, EstadoJuego, EventoJuego, ResultadoAccion } from '../../tipos/juego.js'
 

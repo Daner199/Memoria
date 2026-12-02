@@ -5,7 +5,7 @@ withDefaults(defineProps<{ grande?: boolean }>(), { grande: false })
 
 <template>
   <section
-    class="rounded-2xl border border-white/10 bg-[#1A1F3D]/80 shadow-xl shadow-black/20 backdrop-blur"
+    class="rounded-2xl border border-white/10 bg-tarjeta/80 shadow-xl shadow-black/20 backdrop-blur"
     :class="grande ? 'p-8' : 'p-5'"
   >
     <slot />

@@ -10,7 +10,7 @@ withDefaults(defineProps<{ variante?: 'spinner' | 'skeleton'; lineas?: number; a
 <template>
   <div v-if="variante === 'spinner'" role="status" class="flex items-center justify-center p-6">
     <span
-      class="size-8 animate-spin rounded-full border-4 border-[#F4B400] border-t-transparent"
+      class="size-8 animate-spin rounded-full border-4 border-amarillo border-t-transparent"
     ></span>
     <span class="sr-only">Cargando…</span>
   </div>

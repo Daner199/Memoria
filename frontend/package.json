@@ -10,7 +10,8 @@
     "test": "vitest run --passWithNoTests",
     "test:clics": "node pruebas/e2e/precisionClics.mjs",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:responsive": "node pruebas/e2e/responsive.mjs"
   },
   "dependencies": {
     "@memoria-viva/juego": "file:../shared",

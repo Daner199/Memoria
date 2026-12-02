@@ -15,9 +15,9 @@ const destino = computed(() => (sesion.estaConectado ? { name: 'inicio' } : { na
 <template>
   <div class="mx-auto max-w-lg py-12">
     <Tarjeta grande class="text-center">
-      <p class="text-6xl font-extrabold text-[#F4B400]">404</p>
+      <p class="text-6xl font-extrabold text-amarillo">404</p>
       <h1 class="mt-2 text-2xl font-bold">Página no encontrada</h1>
-      <p class="mt-2 text-[#F5F5F7]/70">La dirección que buscas no existe o se movió.</p>
+      <p class="mt-2 text-texto/70">La dirección que buscas no existe o se movió.</p>
       <BotonBase class="mt-6" @click="router.push(destino)">
         <IconMapOff :size="18" />
         Volver al inicio

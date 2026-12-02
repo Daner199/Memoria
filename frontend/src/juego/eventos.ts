@@ -41,3 +41,6 @@ export class CanalJuego {
     return this.oyentes[nombre]
   }
 }
+
+/** Evento de ventana que App.vue dispara al terminar una transición entre pantallas (ver montarJuego). */
+export const EVENTO_TRANSICION_TERMINADA = 'memoria:transicion-terminada'

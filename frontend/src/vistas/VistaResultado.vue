@@ -41,10 +41,10 @@ function jugarOtraVez(): void {
 
     <template v-else>
       <Tarjeta grande class="text-center">
-        <p class="text-sm font-semibold uppercase tracking-widest text-[#2A9D8F]">
+        <p class="text-sm font-semibold uppercase tracking-widest text-verde">
           {{ juego.nombreTema || partida.codigoTema }}
         </p>
-        <h1 class="mt-1 text-4xl font-extrabold">¡Ganaste!</h1>
+        <h1 class="mt-1 text-4xl font-extrabold">¡Qué tal memoria!</h1>
 
         <div
           class="mt-6 flex items-center justify-center gap-2"
@@ -54,35 +54,35 @@ function jugarOtraVez(): void {
             <IconStarFilled
               v-if="indice <= partida.estrellas"
               :size="56"
-              class="resultado-estrella text-[#F4B400]"
+              class="resultado-estrella text-amarillo"
               :style="{ animationDelay: `${(indice - 1) * 180}ms` }"
             />
-            <IconStar v-else :size="56" class="text-[#F5F5F7]/25" />
+            <IconStar v-else :size="56" class="text-texto/25" />
           </template>
         </div>
 
-        <p class="mt-6 text-sm text-[#F5F5F7]/60">Puntaje</p>
-        <p class="text-5xl font-extrabold tabular-nums text-[#F4B400]">{{ partida.puntaje }}</p>
+        <p class="mt-6 text-sm text-texto/60">Puntaje</p>
+        <p class="text-5xl font-extrabold tabular-nums text-amarillo">{{ partida.puntaje }}</p>
 
         <dl class="mt-6 grid grid-cols-3 gap-3">
           <div class="rounded-xl bg-white/5 p-3">
-            <dt class="text-xs text-[#F5F5F7]/60">Intentos</dt>
+            <dt class="text-xs text-texto/60">Intentos</dt>
             <dd class="text-xl font-bold tabular-nums">{{ partida.intentos }}</dd>
           </div>
           <div class="rounded-xl bg-white/5 p-3">
-            <dt class="text-xs text-[#F5F5F7]/60">Tiempo</dt>
+            <dt class="text-xs text-texto/60">Tiempo</dt>
             <dd class="text-xl font-bold tabular-nums">
               {{ formatearTiempo(partida.tiempoSegundos) }}
             </dd>
           </div>
           <div class="rounded-xl bg-white/5 p-3">
-            <dt class="text-xs text-[#F5F5F7]/60">Pares</dt>
+            <dt class="text-xs text-texto/60">Pares</dt>
             <dd class="text-xl font-bold tabular-nums">{{ partida.paresEncontrados }}</dd>
           </div>
         </dl>
 
         <div v-if="logrosNuevos.length" class="mt-6 flex flex-col items-center gap-2">
-          <p class="text-sm font-semibold text-[#F4B400]">Logros nuevos</p>
+          <p class="text-sm font-semibold text-amarillo">Logros nuevos</p>
           <div class="flex flex-wrap justify-center gap-2">
             <Insignia v-for="logro in logrosNuevos" :key="logro.codigo" variante="acento">
               <IconTrophy :size="16" />

@@ -14,7 +14,7 @@ const portadaRota = ref(false)
 <template>
   <button
     type="button"
-    class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1A1F3D] text-left shadow-lg transition duration-200 hover:-translate-y-1 hover:border-[#F4B400]/60 focus-visible:outline-2 focus-visible:outline-[#F4B400]"
+    class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-tarjeta text-left shadow-lg transition duration-200 hover:-translate-y-1 hover:border-amarillo/60 focus-visible:outline-2 focus-visible:outline-amarillo"
     @click="emit('elegir', tema.codigo)"
   >
     <div
@@ -30,15 +30,15 @@ const portadaRota = ref(false)
       />
       <span
         v-else
-        class="flex size-full items-center justify-center text-5xl font-extrabold text-[#F5F5F7]/80"
+        class="flex size-full items-center justify-center text-5xl font-extrabold text-texto/80"
       >
         {{ tema.nombre.charAt(0) }}
       </span>
     </div>
     <div class="flex flex-1 flex-col gap-1 p-4">
       <h3 class="text-lg font-bold">{{ tema.nombre }}</h3>
-      <p class="text-sm text-[#F5F5F7]/70">{{ tema.descripcion }}</p>
-      <p class="mt-auto pt-2 text-xs text-[#F5F5F7]/50">{{ tema.imagenes.length }} imágenes</p>
+      <p class="text-sm text-texto/70">{{ tema.descripcion }}</p>
+      <p class="mt-auto pt-2 text-xs text-texto/50">{{ tema.imagenes.length }} imágenes</p>
     </div>
   </button>
 </template>

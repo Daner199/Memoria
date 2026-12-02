@@ -26,7 +26,7 @@ export class EscenaResultado extends Phaser.Scene {
     this.add.rectangle(ANCHO_JUEGO / 2, ALTO_JUEGO / 2, ANCHO_JUEGO, ALTO_JUEGO, 0x0f1226, 0.55)
 
     this.add
-      .text(ANCHO_JUEGO / 2, ALTO_JUEGO / 2 - 110, '¡Ganaste!', {
+      .text(ANCHO_JUEGO / 2, ALTO_JUEGO / 2 - 110, '¡Qué tal memoria!', {
         fontFamily: 'Fredoka, sans-serif',
         fontSize: '56px',
         color: '#F4B400',

@@ -12,9 +12,9 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <Modal :abierto="abierto" titulo="Partida en pausa" @cerrar="emit('reanudar')">
+  <Modal :abierto="abierto" titulo="Pausita, pues" @cerrar="emit('reanudar')">
     <div class="flex flex-col gap-3">
-      <p class="text-sm text-[#F5F5F7]/70">Tu tiempo está detenido. Cuando vuelvas, seguimos.</p>
+      <p class="text-sm text-texto/70">Tu tiempo está detenido. Cuando quieras, seguimos.</p>
       <BotonBase bloque @click="emit('reanudar')">Reanudar</BotonBase>
       <BotonBase bloque variante="secundario" @click="emit('reiniciar')"
         >Reiniciar partida</BotonBase

@@ -10,6 +10,10 @@ export default defineConfig({
     // Las peticiones a /api se envían al backend de Express durante el desarrollo.
     proxy: { '/api': 'http://localhost:3000' },
   },
+  // Lo mismo para la versión de preview (npm run build && npm run preview).
+  preview: {
+    proxy: { '/api': 'http://localhost:3000' },
+  },
   test: {
     include: ['pruebas/**/*.test.ts'],
     environment: 'node',

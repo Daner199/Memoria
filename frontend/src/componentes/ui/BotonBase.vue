@@ -17,10 +17,10 @@ const props = withDefaults(
 )
 
 const variantes: Record<Variante, string> = {
-  primario: 'bg-[#F4B400] text-[#0F1226] shadow-md shadow-[#F4B400]/20',
-  secundario: 'bg-[#6C3FC5] text-[#F5F5F7]',
-  fantasma: 'border border-white/20 bg-white/5 text-[#F5F5F7] hover:bg-white/10',
-  peligro: 'bg-[#E63946] text-[#F5F5F7]',
+  primario: 'bg-amarillo text-fondo shadow-md shadow-amarillo/20',
+  secundario: 'bg-morado text-texto',
+  fantasma: 'border border-white/20 bg-white/5 text-texto hover:bg-white/10',
+  peligro: 'bg-rojo text-texto',
 }
 
 const clases = computed(() => [variantes[props.variante], props.bloque ? 'w-full' : ''])
@@ -31,7 +31,7 @@ const clases = computed(() => [variantes[props.variante], props.bloque ? 'w-full
     :type="tipo"
     :disabled="deshabilitado || cargando"
     :class="clases"
-    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4B400] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amarillo active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
   >
     <span
       v-if="cargando"

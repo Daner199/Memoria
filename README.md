@@ -1,57 +1,73 @@
 # Memoria Viva
 
-Juego de memoria de cartas con imágenes de **Genérico** y **Bolivia**. Hay tres dificultades,
-logros, ranking y guardado de partidas.
+Un juego de memoria con cartas de **animales, frutas, espacio** y de **Bolivia** (fauna, lugares y comida).
+Tiene tres niveles de dificultad, logros, ranking y tu historial de partidas. ¡A ver quién tiene mejor memoria!
 
-## Tecnologías
+## Qué usa
 
-- **Frontend:** Vue 3, Vite, TypeScript, Phaser 3, Pinia, Vue Router, Tailwind CSS, Vitest
-- **Backend:** Node.js, Express, TypeScript, PostgreSQL 16 (con `pg`), bcrypt, JWT, zod
+- **Frontend:** Vue 3, Vite, TypeScript, Phaser 4 (el tablero), Pinia, Vue Router, Tailwind CSS, Tabler Icons y Vitest
+- **Backend:** Node.js, Express, TypeScript, PostgreSQL 16 (con `pg`), bcrypt, JWT y zod
+- **Compartido:** `shared/` tiene la lógica del juego (puntaje, estrellas, logros y tablero). Frontend y backend la usan igual, sin copiarla
 
 ## Instalación
 
-1. Instala Node.js 20 o más nuevo y PostgreSQL 16.
-2. Desde la raíz del proyecto, instala todas las dependencias con un solo comando:
+1. Ten instalado Node.js 20 o más nuevo, y PostgreSQL 16.
+2. Desde la raíz del proyecto, instala todo de una vez:
    ```bash
    npm run instalar
    ```
-3. En `backend/`, copia `.env.ejemplo` como `.env` y completa los valores.
-4. En PostgreSQL, crea la base `memoria_viva` y ejecuta en orden `backend/bd/01_esquema.sql`, `02_datos_iniciales.sql` y `03_vistas.sql`.
+3. En `backend/`, copia `.env.ejemplo` como `.env` y pon tus datos (usuario, contraseña y el secreto del JWT).
+4. En PostgreSQL crea la base `memoria_viva` y ejecuta en orden `backend/bd/01_esquema.sql`, `02_datos_iniciales.sql` y `03_vistas.sql`.
    Si la base ya existía antes del Módulo 5, ejecuta también `backend/bd/04_usuario_sin_mayusculas.sql`.
 
-## Cómo ejecutar
-
-Desde la raíz, un solo comando compila `shared/` y levanta backend y frontend a la vez:
+## Cómo jugar en tu compu
 
 ```bash
 npm run dev
 ```
 
-- Backend: http://localhost:3000 (comprobación: `GET /api/salud` responde `{ "estado": "ok" }`)
-- Frontend: http://localhost:5173
+Con ese solo comando se compila `shared/` y se levantan el backend y el frontend a la vez:
 
-Para trabajar con una sola parte, también puedes usar `cd backend && npm run dev` o `cd frontend && npm run dev`.
-Si cambias la lógica de `shared/`, vuelve a compilarla con `npm run compilar:shared`.
+- Juego: http://localhost:5173
+- Backend: http://localhost:3000 (si `GET /api/salud` responde `{ "estado": "ok" }`, todo bien)
+
+Si solo quieres trabajar con una parte, usa `cd backend && npm run dev` o `cd frontend && npm run dev`.
+Cuando cambies algo de `shared/`, vuelve a compilarlo con `npm run compilar:shared`.
+
+## Imágenes, sonidos y música
+
+Las imágenes, los sonidos y la música van en `frontend/public/assets/`, con los nombres exactos de `IMAGENES.md`.
+Para ver qué te falta, corre:
+
+```bash
+npm run verificar:imagenes
+```
+
+Si todavía no hay archivos de audio, el juego funciona igual: suenan tonos generados y no hay música. Sin errores, prometido.
 
 ## Cómo probar
 
 ```bash
-cd frontend && npm run test    # pruebas de la lógica del juego (Vitest)
-cd frontend && npm run lint    # revisión de código con ESLint
+cd frontend && npm run test          # pruebas de la lógica del juego (Vitest)
+cd frontend && npm run lint          # revisión de código con ESLint
 cd backend && npm run lint
-# Prueba de precisión de clics en Phaser (requiere backend y frontend encendidos: npm run dev)
-cd frontend && npm run test:clics
+
+# Pruebas en Edge (con backend y frontend encendidos: npm run dev)
+cd frontend && npm run test:clics       # que el clic caiga en la carta correcta (zoom 100, 125 y 150 %, scroll, etc.)
+cd frontend && npm run test:responsive  # que todo quepa en celular (375 px), tablet y PC, sin scroll horizontal
 ```
+
+Las pruebas de clics y de diseño dejan sus capturas en `frontend/pruebas/e2e/capturas/` (esa carpeta no se sube a Git).
 
 ## Estructura
 
 ```
 memoria-cartas/
 ├── CLAUDE.md          instrucciones del proyecto
-├── IMAGENES.md        lista de imágenes y sonidos
-├── shared/            lógica pura del juego (puntaje, logros, tablero), usada por frontend y backend
-├── frontend/          aplicación Vue + Phaser
-└── backend/           API con Express y PostgreSQL
+├── IMAGENES.md        lista de imágenes, sonidos y música
+├── shared/            lógica del juego compartida (puntaje, logros, tablero)
+├── frontend/          la app en Vue y el juego en Phaser
+└── backend/           la API con Express y PostgreSQL
 ```
 
 ## Capturas

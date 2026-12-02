@@ -27,8 +27,6 @@ withDefaults(defineProps<{ conTexto?: boolean }>(), { conTexto: true })
       />
       <polygon points="33,22 37,28 33,34 29,28" fill="#0F1226" />
     </svg>
-    <span v-if="conTexto" class="text-lg font-bold tracking-tight text-[#F5F5F7]"
-      >Memoria Viva</span
-    >
+    <span v-if="conTexto" class="text-lg font-bold tracking-tight text-texto">Memoria Viva</span>
   </div>
 </template>

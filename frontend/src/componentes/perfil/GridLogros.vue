@@ -25,21 +25,21 @@ defineProps<{ logros: LogroApi[]; cargando: boolean }>()
       class="flex items-start gap-3 rounded-2xl border p-4"
       :class="
         logro.obtenido
-          ? 'border-[#F4B400]/50 bg-[#F4B400]/10'
-          : 'border-white/10 bg-white/5 text-[#F5F5F7]/50'
+          ? 'border-amarillo/50 bg-amarillo/10'
+          : 'border-white/10 bg-white/5 text-texto/50'
       "
     >
       <span
         class="flex size-10 shrink-0 items-center justify-center rounded-full"
-        :class="logro.obtenido ? 'bg-[#F4B400] text-[#0F1226]' : 'bg-white/10'"
+        :class="logro.obtenido ? 'bg-amarillo text-fondo' : 'bg-white/10'"
       >
         <IconTrophy v-if="logro.obtenido" :size="20" />
         <IconLock v-else :size="20" />
       </span>
       <div class="min-w-0">
-        <p class="font-bold" :class="logro.obtenido ? 'text-[#F5F5F7]' : ''">{{ logro.nombre }}</p>
+        <p class="font-bold" :class="logro.obtenido ? 'text-texto' : ''">{{ logro.nombre }}</p>
         <p class="text-sm">{{ logro.descripcion }}</p>
-        <p v-if="logro.obtenido && logro.fechaObtenido" class="mt-1 text-xs text-[#F4B400]">
+        <p v-if="logro.obtenido && logro.fechaObtenido" class="mt-1 text-xs text-amarillo">
           Obtenido el {{ formatearFecha(logro.fechaObtenido) }}
         </p>
         <p v-else class="mt-1 text-xs">Bloqueado</p>

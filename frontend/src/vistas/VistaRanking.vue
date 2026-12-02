@@ -83,7 +83,7 @@ onMounted(async () => {
     <header class="flex flex-col gap-4">
       <div>
         <h1 class="text-3xl font-extrabold">Ranking</h1>
-        <p class="mt-1 text-[#F5F5F7]/70">Los mejores puntajes por tema y dificultad.</p>
+        <p class="mt-1 text-texto/70">Los mejores puntajes por tema y dificultad.</p>
       </div>
       <FiltrosRanking
         v-if="temas.length"
@@ -111,7 +111,7 @@ onMounted(async () => {
 
     <div v-else class="overflow-x-auto rounded-2xl border border-white/10">
       <table class="w-full text-left text-sm">
-        <thead class="bg-white/5 text-[#F5F5F7]/60">
+        <thead class="bg-white/5 text-texto/60">
           <tr>
             <th scope="col" class="px-4 py-3 font-medium">#</th>
             <th scope="col" class="px-4 py-3 font-medium">Jugador</th>
@@ -126,12 +126,12 @@ onMounted(async () => {
             v-for="(fila, indice) in filas"
             :key="`${fila.nombreUsuario}-${fila.fecha}`"
             class="border-t border-white/5"
-            :class="esMio(fila) ? 'bg-[#F4B400]/10' : ''"
+            :class="esMio(fila) ? 'bg-amarillo/10' : ''"
           >
             <td class="px-4 py-3 font-bold tabular-nums">{{ indice + 1 }}</td>
             <td class="px-4 py-3 font-medium">
               {{ fila.nombreUsuario }}
-              <span v-if="esMio(fila)" class="ml-2 text-xs font-semibold text-[#F4B400]">(tú)</span>
+              <span v-if="esMio(fila)" class="ml-2 text-xs font-semibold text-amarillo">(tú)</span>
             </td>
             <td class="px-4 py-3">
               <span class="flex gap-0.5" :aria-label="`${fila.estrellas} de 3 estrellas`">
@@ -139,17 +139,17 @@ onMounted(async () => {
                   <IconStarFilled
                     v-if="estrella <= fila.estrellas"
                     :size="16"
-                    class="text-[#F4B400]"
+                    class="text-amarillo"
                   />
-                  <IconStar v-else :size="16" class="text-[#F5F5F7]/25" />
+                  <IconStar v-else :size="16" class="text-texto/25" />
                 </template>
               </span>
             </td>
             <td class="px-4 py-3 text-right font-bold tabular-nums">{{ fila.puntaje }}</td>
-            <td class="px-4 py-3 text-right tabular-nums text-[#F5F5F7]/70">
+            <td class="px-4 py-3 text-right tabular-nums text-texto/70">
               {{ formatearTiempo(fila.tiempoSegundos) }}
             </td>
-            <td class="px-4 py-3 text-right text-[#F5F5F7]/70">{{ formatearFecha(fila.fecha) }}</td>
+            <td class="px-4 py-3 text-right text-texto/70">{{ formatearFecha(fila.fecha) }}</td>
           </tr>
         </tbody>
       </table>

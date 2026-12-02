@@ -4,13 +4,11 @@ import LogoMemoria from '../componentes/ui/LogoMemoria.vue'
 </script>
 
 <template>
-  <div class="grid min-h-screen bg-[#0F1226] md:grid-cols-2">
+  <div class="grid min-h-screen bg-fondo md:grid-cols-2">
     <aside
       class="aguayo-animado relative flex min-h-56 flex-col justify-between overflow-hidden p-8 md:min-h-screen md:p-12"
     >
-      <div
-        class="absolute inset-0 bg-gradient-to-br from-[#0F1226]/85 via-[#0F1226]/60 to-[#0F1226]/85"
-      ></div>
+      <div class="absolute inset-0 bg-gradient-to-br from-fondo/85 via-fondo/60 to-fondo/85"></div>
       <div class="relative">
         <LogoMemoria />
       </div>

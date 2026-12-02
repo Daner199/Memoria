@@ -11,6 +11,7 @@ import ModalPausa from '../componentes/juego/ModalPausa.vue'
 import { useJuegoStore } from '../almacen/juegoStore'
 import { usarNotificaciones } from '../composables/usarNotificaciones'
 import { usarSonido } from '../composables/usarSonido'
+import { usarMusica } from '../composables/usarMusica'
 import { usarTemporizador } from '../composables/usarTemporizador'
 import type { EventosJuego } from '../juego/eventos'
 import { montarJuego, type ControladorJuego } from '../juego/montarJuego'
@@ -22,6 +23,7 @@ const router = useRouter()
 const juego = useJuegoStore()
 const { mostrar } = usarNotificaciones()
 const { silenciado, alternar: alternarSonido } = usarSonido()
+const { silenciada: musicaSilenciada, alternar: alternarMusica } = usarMusica()
 const temporizador = usarTemporizador()
 const tiempo = temporizador.formato
 
@@ -162,7 +164,7 @@ async function enviarPartida(): Promise<void> {
     mensajeError.value =
       error instanceof ErrorApi && error.estado !== 0
         ? error.message
-        : 'No pudimos guardar tu partida. Revisa tu conexión e inténtalo otra vez.'
+        : 'Uy, no pudimos guardar tu partida. Revisa tu internet y dale otra vez.'
   }
 }
 
@@ -223,17 +225,19 @@ onBeforeUnmount(() => {
       :total-pares="juego.totalPares"
       :racha="juego.racha"
       :silenciado="silenciado"
+      :musica-silenciada="musicaSilenciada"
       @volver="salir"
       @pausar="pausar"
       @reiniciar="reiniciar"
       @alternar-sonido="alternarSonido"
+      @alternar-musica="alternarMusica"
     />
 
     <div class="relative flex flex-1 items-center justify-center p-2 md:p-4">
       <div
         ref="contenedor"
         aria-label="Tablero de memoria"
-        class="aspect-[900/640] w-full max-w-5xl overflow-hidden rounded-2xl bg-[#0F1226] shadow-2xl"
+        class="aspect-[900/640] w-full max-w-5xl overflow-hidden rounded-2xl bg-fondo shadow-2xl"
         :class="fase === 'jugando' || fase === 'guardando' ? '' : 'invisible'"
       ></div>
 
@@ -243,14 +247,14 @@ onBeforeUnmount(() => {
 
       <div
         v-if="fase === 'guardando'"
-        class="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-[#0F1226]/75"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-fondo/75"
       >
         <Cargando variante="spinner" />
         <p class="font-semibold">Guardando tu partida…</p>
       </div>
 
       <div v-if="fase === 'error'" class="absolute inset-0 flex items-center justify-center p-4">
-        <EstadoVacio titulo="Algo salió mal" :texto="mensajeError">
+        <EstadoVacio titulo="Uy, algo se trabó" :texto="mensajeError">
           <div class="flex gap-3">
             <BotonBase @click="reintentar">Reintentar</BotonBase>
             <BotonBase variante="fantasma" @click="salir">Volver al menú</BotonBase>

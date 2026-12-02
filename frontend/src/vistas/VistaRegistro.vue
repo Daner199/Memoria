@@ -57,10 +57,8 @@ async function enviar(): Promise<void> {
 <template>
   <div class="flex flex-col gap-6">
     <div>
-      <h1 class="text-3xl font-extrabold">Crea tu cuenta</h1>
-      <p class="mt-2 text-[#F5F5F7]/70">
-        Guarda tus partidas, sube en el ranking y colecciona logros.
-      </p>
+      <h1 class="text-3xl font-extrabold">Arma tu cuenta</h1>
+      <p class="mt-2 text-texto/70">Guarda tus partidas, sube en el ranking y junta logros.</p>
     </div>
 
     <form class="flex flex-col gap-4" novalidate @submit.prevent="enviar">
@@ -82,20 +80,16 @@ async function enviar(): Promise<void> {
         :error="errorContrasena"
       />
 
-      <p
-        v-if="errorGeneral"
-        role="alert"
-        class="rounded-lg bg-[#E63946]/15 px-3 py-2 text-sm text-[#E63946]"
-      >
+      <p v-if="errorGeneral" role="alert" class="rounded-lg bg-rojo/15 px-3 py-2 text-sm text-rojo">
         {{ errorGeneral }}
       </p>
 
       <BotonBase tipo="submit" bloque :cargando="enviando">Crear cuenta</BotonBase>
     </form>
 
-    <p class="text-center text-sm text-[#F5F5F7]/70">
+    <p class="text-center text-sm text-texto/70">
       ¿Ya tienes cuenta?
-      <RouterLink to="/login" class="font-semibold text-[#F4B400] hover:underline"
+      <RouterLink to="/login" class="font-semibold text-amarillo hover:underline"
         >Inicia sesión</RouterLink
       >
     </p>

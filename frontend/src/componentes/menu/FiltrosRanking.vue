@@ -11,7 +11,7 @@ const dificultad = defineModel<string>('dificultad', { required: true })
 defineProps<{ temas: OpcionFiltro[]; dificultades: OpcionFiltro[] }>()
 
 const clasesSelect =
-  'rounded-xl border border-white/15 bg-[#0F1226] px-3 py-2.5 text-[#F5F5F7] focus:border-[#F4B400] focus:outline-none focus:ring-2 focus:ring-[#F4B400]/40'
+  'rounded-xl border border-white/15 bg-fondo px-3 py-2.5 text-texto focus:border-amarillo focus:outline-none focus:ring-2 focus:ring-amarillo/40'
 </script>
 
 <template>

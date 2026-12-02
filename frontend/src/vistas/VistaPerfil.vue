@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import ResumenPerfil from '../componentes/perfil/ResumenPerfil.vue'
 import TablaHistorial from '../componentes/perfil/TablaHistorial.vue'
 import GridLogros from '../componentes/perfil/GridLogros.vue'
+import AjustesVisuales from '../componentes/perfil/AjustesVisuales.vue'
 import Tarjeta from '../componentes/ui/Tarjeta.vue'
 import { useSesionStore } from '../almacen/sesionStore'
 import { usarNotificaciones } from '../composables/usarNotificaciones'
@@ -60,5 +61,7 @@ onMounted(async () => {
       <h2 class="text-lg font-bold">Historial de partidas</h2>
       <TablaHistorial :partidas="partidas" :cargando="cargando" />
     </section>
+
+    <AjustesVisuales />
   </div>
 </template>

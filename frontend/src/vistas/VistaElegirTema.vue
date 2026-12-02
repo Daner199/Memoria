@@ -51,9 +51,7 @@ onMounted(() => {
     <header class="flex flex-col gap-4">
       <div>
         <h1 class="text-3xl font-extrabold">Elige tu tema</h1>
-        <p class="mt-1 text-[#F5F5F7]/70">
-          Primero la dificultad, después el tema que quieras jugar.
-        </p>
+        <p class="mt-1 text-texto/70">Primero la dificultad, después el tema que quieras jugar.</p>
       </div>
       <SelectorDificultad
         v-if="dificultades.length"
@@ -82,7 +80,7 @@ onMounted(() => {
     </EstadoVacio>
 
     <section v-for="categoria in categorias" v-else :key="categoria.id" class="flex flex-col gap-4">
-      <h2 class="text-xl font-bold text-[#F4B400]">{{ categoria.nombre }}</h2>
+      <h2 class="text-xl font-bold text-amarillo">{{ categoria.nombre }}</h2>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <TarjetaTema
           v-for="tema in categoria.temas"

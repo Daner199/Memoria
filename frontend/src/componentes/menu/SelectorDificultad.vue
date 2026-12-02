@@ -17,13 +17,13 @@ defineProps<{ dificultades: DificultadApi[] }>()
       class="cursor-pointer rounded-xl border px-4 py-3 text-left transition"
       :class="
         modelo === dificultad.codigo
-          ? 'border-[#F4B400] bg-[#F4B400]/15 text-[#F5F5F7]'
-          : 'border-white/10 bg-white/5 text-[#F5F5F7]/80 hover:bg-white/10'
+          ? 'border-amarillo bg-amarillo/15 text-texto'
+          : 'border-white/10 bg-white/5 text-texto/80 hover:bg-white/10'
       "
       @click="modelo = dificultad.codigo"
     >
       <span class="block font-bold">{{ dificultad.nombre }}</span>
-      <span class="text-sm text-[#F5F5F7]/60"
+      <span class="text-sm text-texto/60"
         >{{ dificultad.pares }} pares · {{ dificultad.filas }}×{{ dificultad.columnas }}</span
       >
     </button>

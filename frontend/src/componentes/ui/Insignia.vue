@@ -5,10 +5,10 @@ withDefaults(defineProps<{ variante?: 'neutro' | 'exito' | 'acento' | 'bloqueado
 })
 
 const estilos = {
-  neutro: 'bg-white/10 text-[#F5F5F7]',
-  exito: 'bg-[#2A9D8F]/20 text-[#2A9D8F] border-[#2A9D8F]/40',
-  acento: 'bg-[#F4B400]/20 text-[#F4B400] border-[#F4B400]/40',
-  bloqueado: 'bg-white/5 text-[#F5F5F7]/50 border-white/10',
+  neutro: 'bg-white/10 text-texto',
+  exito: 'bg-verde/20 text-verde border-verde/40',
+  acento: 'bg-amarillo/20 text-amarillo border-amarillo/40',
+  bloqueado: 'bg-white/5 text-texto/50 border-white/10',
 } as const
 </script>
 

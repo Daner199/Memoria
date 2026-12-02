@@ -61,7 +61,10 @@ export class EscenaBoot extends Phaser.Scene {
       }
     }
 
-    this.scene.start('EscenaTablero')
+    // Esperamos a las fuentes (Fredoka) para que los textos del juego salgan con la letra correcta.
+    void document.fonts.ready.then(() => {
+      if (this.sys.isActive()) this.scene.start('EscenaTablero')
+    })
   }
 }
 
