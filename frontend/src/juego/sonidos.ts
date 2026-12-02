@@ -1,5 +1,5 @@
-// Efectos de sonido del juego. Se generan con Web Audio, así que no hacen falta archivos de audio.
-// Si luego se consiguen los .mp3 de IMAGENES.md, se pueden cambiar aquí sin tocar las escenas.
+// Efectos de sonido del juego. Si existe el .mp3 de la carpeta sonidos/ se usa; si no, suena un tono generado
+// con Web Audio. Así el juego siempre suena, aunque todavía no haya archivos.
 export type NombreSonido = 'voltear' | 'par' | 'fallo' | 'victoria' | 'clic'
 
 interface Nota {
@@ -25,12 +25,24 @@ const MELODIAS: Record<NombreSonido, readonly Nota[]> = {
   clic: [{ frecuencia: 800, inicio: 0, duracion: 0.03, tipo: 'square' }],
 }
 
+/** Nombre del archivo de cada efecto dentro de frontend/public/assets/sonidos/ (ver IMAGENES.md). */
+export const ARCHIVOS_SONIDOS: Record<NombreSonido, string> = {
+  voltear: 'voltear.mp3',
+  par: 'par.mp3',
+  fallo: 'fallo.mp3',
+  victoria: 'victoria.mp3',
+  clic: 'clic.mp3',
+}
+
 const VOLUMEN = 0.15
+const VOLUMEN_ARCHIVO = 0.6
 
 let contexto: AudioContext | null = null
 let silenciado = false
+const archivos = new Map<NombreSonido, HTMLAudioElement>()
+const archivosFallidos = new Set<NombreSonido>()
 
-/** Activa o desactiva todos los sonidos del juego. */
+/** Activa o desactiva todos los efectos del juego (la música es aparte). */
 export function establecerSilencio(valor: boolean): void {
   silenciado = valor
 }
@@ -39,9 +51,21 @@ export function estaSilenciado(): boolean {
   return silenciado
 }
 
-/** Reproduce un efecto. Si el navegador no permite audio, el juego sigue sin sonido. */
-export function reproducirSonido(nombre: NombreSonido): void {
-  if (silenciado) return
+function audioDelEfecto(nombre: NombreSonido): HTMLAudioElement | null {
+  if (archivosFallidos.has(nombre)) return null
+  let audio = archivos.get(nombre)
+  if (!audio) {
+    audio = new Audio(`/assets/sonidos/${ARCHIVOS_SONIDOS[nombre]}`)
+    audio.preload = 'auto'
+    audio.volume = VOLUMEN_ARCHIVO
+    audio.addEventListener('error', () => archivosFallidos.add(nombre))
+    archivos.set(nombre, audio)
+  }
+  return audio
+}
+
+/** Tono generado con Web Audio, para cuando no hay archivo. */
+function sintetizar(nombre: NombreSonido): void {
   try {
     contexto ??= new AudioContext()
     if (contexto.state === 'suspended') {
@@ -68,4 +92,17 @@ export function reproducirSonido(nombre: NombreSonido): void {
   } catch {
     // Sin audio disponible: no hacemos nada.
   }
+}
+
+/** Reproduce un efecto. Si el navegador no permite audio, el juego sigue sin sonido. */
+export function reproducirSonido(nombre: NombreSonido): void {
+  if (silenciado) return
+
+  const audio = audioDelEfecto(nombre)
+  if (audio && !archivosFallidos.has(nombre)) {
+    audio.currentTime = 0
+    void audio.play().catch(() => sintetizar(nombre))
+    return
+  }
+  sintetizar(nombre)
 }

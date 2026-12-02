@@ -130,5 +130,22 @@ Elige fotos **luminosas, con el objeto al centro y sin texto encima**.
 | victoria.mp3 | Ganar | pixabay.com/sound-effects → "victory fanfare" |
 | clic.mp3 | Botones | kenney.nl → **Interface Sounds** |
 
+## MÚSICA: carpeta `musica/` (`frontend/public/assets/musica/`)
+Una pista de fondo para el menú y otra para cada tema. Suenan en bucle, bajito, con entrada suave.
+Busca música libre en **pixabay.com/music** (o **incompetech.com** si buscas CC BY, y anota el crédito en `CREDITOS.md`).
+Pide música tranquila y sin letra, y que se pueda repetir sin cortes.
+
+| Archivo | Para qué | Qué buscar |
+|---|---|---|
+| menu.mp3 | Pantallas del menú (inicio, jugar, ranking, perfil) | "calm folk loop" |
+| animales.mp3 | Tema Animales | "playful loop" |
+| frutas.mp3 | Tema Frutas | "happy ukulele loop" |
+| espacio.mp3 | Tema Espacio | "ambient space loop" |
+| fauna_bolivia.mp3 | Tema Fauna de Bolivia | "andean quena loop" |
+| lugares_bolivia.mp3 | Tema Lugares de Bolivia | "zampoña folk loop" |
+| comida_bolivia.mp3 | Tema Comida boliviana | "cueca loop" o "festive folk" |
+
+Si todavía no hay música, el juego funciona igual: simplemente no suena nada y no sale ningún error.
+
 ## LO QUE NO TIENES QUE BUSCAR
-El **reverso con aguayo**, el **logo**, los íconos de logros y los fondos los dibuja Claude Code en SVG.
+El **reverso con aguayo**, el **logo**, los íconos de logros y los fondos ya vienen hechos en SVG dentro del proyecto. No tienes que buscarlos.
