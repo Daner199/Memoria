@@ -7,6 +7,7 @@ import GridLogros from '../componentes/perfil/GridLogros.vue'
 import AjustesVisuales from '../componentes/perfil/AjustesVisuales.vue'
 import TarjetaRango from '../componentes/progreso/TarjetaRango.vue'
 import AlbumColeccion from '../componentes/progreso/AlbumColeccion.vue'
+import PasaporteBolivia from '../componentes/progreso/PasaporteBolivia.vue'
 import Tarjeta from '../componentes/ui/Tarjeta.vue'
 import { useSesionStore } from '../almacen/sesionStore'
 import { usarNotificaciones } from '../composables/usarNotificaciones'
@@ -68,6 +69,13 @@ onMounted(async () => {
         :victorias-para-siguiente="progreso.victoriasParaSiguiente"
       />
     </div>
+
+    <PasaporteBolivia
+      v-if="progreso"
+      :sellos="progreso.pasaporte.sellos"
+      :completo="progreso.pasaporte.completo"
+      :departamentos="progreso.pasaporte.departamentos"
+    />
 
     <AlbumColeccion
       v-if="progreso"

@@ -30,3 +30,9 @@ export {
   type HistorialJugador,
   type ResultadoPartida,
 } from './juego/logica/evaluarLogros.js'
+export {
+  DEPARTAMENTO_DE_LUGAR,
+  DEPARTAMENTOS,
+  departamentosDelPasaporte,
+  type DepartamentoPasaporte,
+} from './juego/logica/pasaporte.js'

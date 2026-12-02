@@ -132,6 +132,25 @@ export interface ProgresoApi {
     imagenes: ImagenAlbumApi[]
   }
   retoHoyJugado: boolean
+  pasaporte: {
+    sellos: SelloApi[]
+    completo: boolean
+    departamentos: DepartamentoApi[]
+  }
+}
+
+export interface SelloApi {
+  codigoTema: string
+  nombre: string
+  ganado: boolean
+}
+
+export interface DepartamentoApi {
+  codigo: string
+  nombre: string
+  iluminado: boolean
+  lugaresDescubiertos: number
+  lugaresTotal: number
 }
 
 export interface RetoApi {
