@@ -153,7 +153,14 @@ export class EscenaTablero extends Phaser.Scene {
   usarVistazo(): boolean {
     const estadoActual = this.estado
     const tablero = this.tablero
-    if (!estadoActual || !tablero || this.pausada || this.bloqueadaPorReparto) return false
+    if (
+      !estadoActual ||
+      !tablero ||
+      this.pausada ||
+      this.bloqueadaPorReparto ||
+      this.contexto?.cuentaActiva
+    )
+      return false
     if (estadoActual.bloqueado || estadoActual.primeraCarta !== null) return false
 
     const ocultas = estadoActual.cartas
@@ -179,7 +186,7 @@ export class EscenaTablero extends Phaser.Scene {
     const estadoActual = this.estado
     const tablero = this.tablero
     if (!contexto || !estadoActual || !tablero) return false
-    if (this.pausada || this.bloqueadaPorReparto) return false
+    if (this.pausada || this.bloqueadaPorReparto || this.contexto?.cuentaActiva) return false
 
     const { estado: nuevoEstado, eventos } = revelarPar(estadoActual)
     if (nuevoEstado === estadoActual) return false
@@ -205,7 +212,7 @@ export class EscenaTablero extends Phaser.Scene {
     const estadoActual = this.estado
     const tablero = this.tablero
     if (!contexto || !estadoActual || !tablero) return
-    if (this.pausada || this.bloqueadaPorReparto) return
+    if (this.pausada || this.bloqueadaPorReparto || this.contexto?.cuentaActiva) return
 
     const { estado: nuevoEstado, eventos } = voltearCarta(estadoActual, idCarta)
     if (nuevoEstado === estadoActual) return

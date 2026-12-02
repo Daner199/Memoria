@@ -1,21 +1,54 @@
 <!-- Resultado de la partida: estrellas animadas, puntaje, datos y logros nuevos. Botones para jugar otra vez o volver al menú. -->
 <script setup lang="ts">
 import { computed } from 'vue'
-import { IconPlayerPlay, IconStar, IconStarFilled, IconTrophy } from '@tabler/icons-vue'
+import { IconPlayerPlay, IconShare, IconStar, IconStarFilled, IconTrophy } from '@tabler/icons-vue'
 import { useRouter } from 'vue-router'
 import BotonBase from '../componentes/ui/BotonBase.vue'
 import EstadoVacio from '../componentes/ui/EstadoVacio.vue'
 import Insignia from '../componentes/ui/Insignia.vue'
 import Tarjeta from '../componentes/ui/Tarjeta.vue'
 import { useJuegoStore } from '../almacen/juegoStore'
+import { useSesionStore } from '../almacen/sesionStore'
+import { usarNotificaciones } from '../composables/usarNotificaciones'
 import { formatearTiempo } from '../utilidades/formato'
+import { compartirTarjeta } from '../utilidades/tarjetaCompartir'
+import { ref } from 'vue'
 
 const juego = useJuegoStore()
+const sesion = useSesionStore()
 const router = useRouter()
+const { mostrar } = usarNotificaciones()
 
 const datos = computed(() => juego.resultado)
 const partida = computed(() => datos.value?.partida ?? null)
 const logrosNuevos = computed(() => datos.value?.logrosNuevos ?? [])
+const compartiendo = ref(false)
+
+/** Crea la tarjeta con el resultado y la comparte (o la descarga si el navegador no puede compartirla). */
+async function compartir(): Promise<void> {
+  if (!partida.value) return
+  compartiendo.value = true
+  try {
+    const resultado = await compartirTarjeta({
+      nombreTema: juego.nombreTema || partida.value.codigoTema,
+      codigoDificultad: partida.value.codigoDificultad,
+      estrellas: partida.value.estrellas,
+      puntaje: partida.value.puntaje,
+      jugador: sesion.usuario?.nombreUsuario ?? 'Jugador',
+    })
+    if (resultado === 'descargada') {
+      mostrar({
+        tipo: 'exito',
+        titulo: 'Tarjeta descargada',
+        texto: 'Ya la puedes subir donde quieras.',
+      })
+    }
+  } catch {
+    mostrar({ tipo: 'error', titulo: 'No pudimos crear la tarjeta', texto: 'Intenta otra vez.' })
+  } finally {
+    compartiendo.value = false
+  }
+}
 
 function jugarOtraVez(): void {
   if (!partida.value) return
@@ -95,6 +128,10 @@ function jugarOtraVez(): void {
           <BotonBase @click="jugarOtraVez">
             <IconPlayerPlay :size="18" />
             Jugar otra vez
+          </BotonBase>
+          <BotonBase variante="secundario" :cargando="compartiendo" @click="compartir">
+            <IconShare :size="18" />
+            Compartir resultado
           </BotonBase>
           <BotonBase variante="fantasma" @click="router.push({ name: 'jugar' })">Menú</BotonBase>
         </div>

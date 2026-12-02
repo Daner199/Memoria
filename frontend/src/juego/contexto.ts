@@ -14,6 +14,8 @@ export interface ContextoJuego {
   semilla?: number
   /** Duelo local: dos jugadores por turnos, sin guardar la partida. */
   modoDuelo?: boolean
+  /** Cuenta 3-2-1 en curso: el tablero no admite clics hasta que termine. */
+  cuentaActiva?: boolean
 }
 
 export const CLAVE_CONTEXTO = 'contextoJuego'

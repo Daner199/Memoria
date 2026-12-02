@@ -5,6 +5,7 @@ import Cargando from '../ui/Cargando.vue'
 import EstadoVacio from '../ui/EstadoVacio.vue'
 import type { LogroApi } from '../../tipos/api'
 import { formatearFecha } from '../../utilidades/formato'
+import { alMoverPuntero } from '../../utilidades/holografico'
 
 defineProps<{ logros: LogroApi[]; cargando: boolean }>()
 </script>
@@ -25,9 +26,10 @@ defineProps<{ logros: LogroApi[]; cargando: boolean }>()
       class="flex items-start gap-3 rounded-2xl border p-4"
       :class="
         logro.obtenido
-          ? 'border-amarillo/50 bg-amarillo/10'
+          ? 'holografico border-amarillo/50 bg-amarillo/10'
           : 'border-white/10 bg-white/5 text-texto/50'
       "
+      @pointermove="logro.obtenido && alMoverPuntero($event)"
     >
       <span
         class="flex size-10 shrink-0 items-center justify-center rounded-full"

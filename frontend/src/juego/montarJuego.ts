@@ -29,6 +29,8 @@ export interface ControladorJuego {
   vistazo(): boolean
   /** Poder Pista. Devuelve false si no se puede usar en este momento. */
   pista(): boolean
+  /** Activa o desactiva la cuenta 3-2-1: mientras está activa no se admiten clics. */
+  cuentaRegresiva(activa: boolean): void
   destruir(): void
 }
 
@@ -83,6 +85,9 @@ export function montarJuego(opciones: OpcionesJuego): ControladorJuego {
     reiniciar: () => escenaTablero()?.reiniciarPartida(),
     vistazo: () => escenaTablero()?.usarVistazo() ?? false,
     pista: () => escenaTablero()?.usarPista() ?? false,
+    cuentaRegresiva: (activa: boolean) => {
+      contexto.cuentaActiva = activa
+    },
     destruir: () => {
       observador.disconnect()
       window.removeEventListener(EVENTO_TRANSICION_TERMINADA, recalcular)

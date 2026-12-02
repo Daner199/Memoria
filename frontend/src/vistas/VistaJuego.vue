@@ -17,6 +17,7 @@ import { usarSonido } from '../composables/usarSonido'
 import { usarMusica } from '../composables/usarMusica'
 import { usarTemporizador } from '../composables/usarTemporizador'
 import type { EventosJuego } from '../juego/eventos'
+import { reproducirSonido } from '../juego/sonidos'
 import { montarJuego, type ControladorJuego } from '../juego/montarJuego'
 import { apiJuego, ErrorApi } from '../servicios/api'
 import type { DatosPartidaEnvio, DificultadApi, TemaApi } from '../tipos/api'
@@ -75,6 +76,40 @@ function prepararMarcador(): void {
   })
 }
 
+/** Cuenta 3-2-1 antes de empezar: no se admiten clics hasta que termina y entonces arranca el reloj. */
+const cuenta = ref<string | null>(null)
+let timersCuenta: number[] = []
+
+function cancelarCuenta(): void {
+  timersCuenta.forEach((timer) => window.clearTimeout(timer))
+  timersCuenta = []
+  cuenta.value = null
+  controlador?.cuentaRegresiva(false)
+}
+
+function iniciarCuenta(): void {
+  cancelarCuenta()
+  controlador?.cuentaRegresiva(true)
+  const pasos = ['3', '2', '1', '¡Ya!']
+  pasos.forEach((texto, indice) => {
+    timersCuenta.push(
+      window.setTimeout(() => {
+        cuenta.value = texto
+        reproducirSonido('clic')
+      }, indice * 800),
+    )
+  })
+  timersCuenta.push(
+    window.setTimeout(() => {
+      cuenta.value = null
+      timersCuenta = []
+      controlador?.cuentaRegresiva(false)
+      temporizador.reiniciar()
+      temporizador.iniciar()
+    }, pasos.length * 800),
+  )
+}
+
 /** Pone los poderes y el duelo como al empezar una partida. */
 function prepararEstadoPartida(): void {
   usosVistazo.value = 0
@@ -129,8 +164,8 @@ function montar(): void {
 
   prepararMarcador()
   temporizador.reiniciar()
-  temporizador.iniciar()
   pausada.value = false
+  iniciarCuenta()
 }
 
 function limpiarJuego(): void {
@@ -257,7 +292,8 @@ function usarPista(): void {
 }
 
 function pausar(): void {
-  if (fase.value !== 'jugando' || pausada.value || resultadoFinal.value) return
+  if (fase.value !== 'jugando' || pausada.value || resultadoFinal.value || cuenta.value !== null)
+    return
   controlador?.pausar()
   temporizador.pausar()
   pausada.value = true
@@ -285,8 +321,8 @@ function reiniciar(): void {
   prepararEstadoPartida()
   prepararMarcador()
   temporizador.reiniciar()
-  temporizador.iniciar()
   pausada.value = false
+  iniciarCuenta()
 }
 
 function salir(): void {
@@ -307,6 +343,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  cancelarCuenta()
   limpiarJuego()
   temporizador.pausar()
 })
@@ -361,6 +398,18 @@ onBeforeUnmount(() => {
         :class="fase === 'jugando' || fase === 'guardando' ? '' : 'invisible'"
       ></div>
 
+      <!-- Cuenta 3-2-1: esta capa encima del tablero también evita que lleguen clics al canvas. -->
+      <div
+        v-if="cuenta"
+        role="status"
+        aria-live="assertive"
+        class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-fondo/40"
+      >
+        <span :key="cuenta" class="cuenta-numero text-8xl font-extrabold text-amarillo">{{
+          cuenta
+        }}</span>
+      </div>
+
       <div v-if="fase === 'cargando'" class="absolute inset-0 flex items-center justify-center">
         <Cargando variante="spinner" />
       </div>
@@ -406,3 +455,25 @@ onBeforeUnmount(() => {
     </Modal>
   </div>
 </template>
+
+<style scoped>
+.cuenta-numero {
+  animation: pulsar-cuenta 0.8s ease-out both;
+}
+
+@keyframes pulsar-cuenta {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Con "reducir animaciones", el número aparece sin movimiento. */
+:global(html.reducir-animaciones) .cuenta-numero {
+  animation: none;
+}
+</style>

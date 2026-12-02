@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import type { RangoApi } from '../../tipos/api'
 import Tarjeta from '../ui/Tarjeta.vue'
+import { alMoverPuntero } from '../../utilidades/holografico'
 
 const props = defineProps<{
   rango: RangoApi
@@ -24,7 +25,7 @@ const textoVictorias = computed(
 </script>
 
 <template>
-  <Tarjeta>
+  <Tarjeta class="holografico" @pointermove="alMoverPuntero">
     <p class="text-sm font-semibold uppercase tracking-widest text-amarillo">Tu rango</p>
     <h2 class="mt-1 text-2xl font-extrabold">{{ rango.nombre }}</h2>
     <p class="text-texto/70">{{ textoVictorias }}</p>

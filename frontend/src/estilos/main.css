@@ -93,3 +93,32 @@ html.reducir-animaciones *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Efecto holográfico (Módulo 10D): un brillo que sigue al puntero. Se apaga con "reducir animaciones". */
+.holografico {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.holografico::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.45), transparent 40%),
+    linear-gradient(115deg, #e63946, #f4b400, #2a9d8f, #6c3fc5);
+  mix-blend-mode: color-dodge;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.holografico:hover::before {
+  opacity: 0.22;
+}
+
+html.reducir-animaciones .holografico::before {
+  display: none;
+}
