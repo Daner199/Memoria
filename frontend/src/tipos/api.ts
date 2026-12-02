@@ -99,6 +99,9 @@ export interface DatosPartidaEnvio {
   esReto: boolean
   /** Ids de las imágenes encontradas (álbum). */
   imagenesEncontradas: number[]
+  /** Veces que se usó Vistazo y Pista (0 o 1 cada uno). */
+  usosVistazo: number
+  usosPista: number
 }
 
 export interface RespuestaGuardarPartida {

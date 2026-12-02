@@ -36,3 +36,11 @@ export {
   departamentosDelPasaporte,
   type DepartamentoPasaporte,
 } from './juego/logica/pasaporte.js'
+export { revelarPar } from './juego/logica/reglasPares.js'
+export { COSTO_PISTA, COSTO_VISTAZO } from './juego/logica/calcularPuntaje.js'
+export {
+  resultadoDuelo,
+  siguienteTurno,
+  type Jugador,
+  type ResultadoDuelo,
+} from './juego/logica/duelo.js'

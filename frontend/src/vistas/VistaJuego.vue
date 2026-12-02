@@ -1,11 +1,14 @@
 <!-- Pantalla de juego: HUD arriba, tablero de Phaser en el centro. Carga el tema, monta el juego, escucha los eventos
-     y, al ganar, guarda la partida en el servidor, muestra los logros nuevos y pasa al resultado. -->
+     y, al ganar, guarda la partida en el servidor, muestra los logros nuevos y pasa al resultado.
+     En el duelo local no se guarda nada: al final se muestra quién ganó. -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { resultadoDuelo } from '@memoria-viva/juego'
 import BotonBase from '../componentes/ui/BotonBase.vue'
 import Cargando from '../componentes/ui/Cargando.vue'
 import EstadoVacio from '../componentes/ui/EstadoVacio.vue'
+import Modal from '../componentes/ui/Modal.vue'
 import HudJuego from '../componentes/juego/HudJuego.vue'
 import ModalPausa from '../componentes/juego/ModalPausa.vue'
 import { useJuegoStore } from '../almacen/juegoStore'
@@ -44,10 +47,23 @@ const codigoTema = computed(() => String(ruta.params.tema))
 const codigoDificultad = computed(() => String(ruta.params.dificultad))
 /** Reto diario: la misma partida para todos, una vez al día (ruta /jugar/:tema/:dificultad?reto=1). */
 const esReto = computed(() => ruta.query.reto === '1')
+/** Duelo local: dos jugadores por turnos (ruta ...?duelo=1). No se guarda ni entra al ranking. */
+const esDuelo = computed(() => ruta.query.duelo === '1')
 /** Semilla del tablero del reto (undefined en partidas normales). */
 let semilla: number | undefined
 /** Ids de las imágenes encontradas en esta partida (para el álbum). */
 const imagenesEncontradas: number[] = []
+
+/** Poderes: una vez por partida cada uno (0 = sin usar, 1 = ya usado). No aparecen en el duelo. */
+const usosVistazo = ref(0)
+const usosPista = ref(0)
+const poderesActivos = computed(() => !esDuelo.value && fase.value === 'jugando' && !pausada.value)
+
+/** Duelo: turno actual y pares de cada jugador. */
+const NOMBRES_JUGADORES = ['Jugador 1', 'Jugador 2'] as const
+const turnoDuelo = ref<1 | 2>(1)
+const paresDuelo = ref<[number, number]>([0, 0])
+const resultadoFinal = ref<ReturnType<typeof resultadoDuelo> | null>(null)
 
 function prepararMarcador(): void {
   if (!tema.value || !dificultad.value) return
@@ -57,6 +73,15 @@ function prepararMarcador(): void {
     codigoDificultad: dificultad.value.codigo,
     totalPares: dificultad.value.pares,
   })
+}
+
+/** Pone los poderes y el duelo como al empezar una partida. */
+function prepararEstadoPartida(): void {
+  usosVistazo.value = 0
+  usosPista.value = 0
+  turnoDuelo.value = 1
+  paresDuelo.value = [0, 0]
+  resultadoFinal.value = null
 }
 
 /** Crea el juego de Phaser y se suscribe a sus eventos. */
@@ -76,6 +101,7 @@ function montar(): void {
     },
     imagenes: tema.value.imagenes,
     semilla,
+    modoDuelo: esDuelo.value,
   })
 
   imagenesEncontradas.length = 0
@@ -88,8 +114,16 @@ function montar(): void {
       juego.actualizarMarcador({ intentos: juego.intentos, racha: datos.racha, pares: datos.pares })
       if (!imagenesEncontradas.includes(datos.idImagen)) imagenesEncontradas.push(datos.idImagen)
     }),
+    controlador.canal.on('turno-cambiado', (datos) => {
+      turnoDuelo.value = datos.jugador
+      paresDuelo.value = [datos.paresJugador1, datos.paresJugador2]
+    }),
     controlador.canal.on('game-won', (datos) => {
-      void terminarPartida(datos)
+      if (esDuelo.value) {
+        finalizarDuelo()
+      } else {
+        void terminarPartida(datos)
+      }
     }),
   ]
 
@@ -126,7 +160,7 @@ async function cargarPartida(): Promise<void> {
     }
 
     semilla = undefined
-    if (esReto.value) {
+    if (esReto.value && !esDuelo.value) {
       const [respuestaReto, respuestaProgreso] = await Promise.all([
         apiJuego.retoHoy(),
         apiJuego.progreso(),
@@ -147,6 +181,7 @@ async function cargarPartida(): Promise<void> {
       semilla = respuestaReto.reto.semilla
     }
 
+    prepararEstadoPartida()
     fase.value = 'jugando'
     await nextTick()
     montar()
@@ -157,7 +192,7 @@ async function cargarPartida(): Promise<void> {
   }
 }
 
-/** Al ganar: pausa el tiempo, envía la partida al servidor y muestra los logros que se desbloquearon. */
+/** Al ganar una partida normal: pausa el tiempo, envía la partida al servidor y muestra los logros. */
 async function terminarPartida(datos: EventosJuego['game-won']): Promise<void> {
   if (!tema.value || !dificultad.value) return
   temporizador.pausar()
@@ -170,9 +205,17 @@ async function terminarPartida(datos: EventosJuego['game-won']): Promise<void> {
     rachaMaxima: datos.rachaMaxima,
     esReto: esReto.value,
     imagenesEncontradas: [...imagenesEncontradas],
+    usosVistazo: usosVistazo.value,
+    usosPista: usosPista.value,
   }
   fase.value = 'guardando'
   await enviarPartida()
+}
+
+/** Al terminar el duelo: se calcula quién ganó y se muestra. No se guarda nada. */
+function finalizarDuelo(): void {
+  temporizador.pausar()
+  resultadoFinal.value = resultadoDuelo(paresDuelo.value[0], paresDuelo.value[1])
 }
 
 async function enviarPartida(): Promise<void> {
@@ -201,8 +244,20 @@ async function enviarPartida(): Promise<void> {
   }
 }
 
+/** Vistazo: ve todas las cartas un segundo (−30 puntos, una vez por partida). */
+function usarVistazo(): void {
+  if (!poderesActivos.value || usosVistazo.value > 0 || !controlador) return
+  if (controlador.vistazo()) usosVistazo.value = 1
+}
+
+/** Pista: revela un par sin contar intento (−50 puntos, una vez por partida). */
+function usarPista(): void {
+  if (!poderesActivos.value || usosPista.value > 0 || !controlador) return
+  if (controlador.pista()) usosPista.value = 1
+}
+
 function pausar(): void {
-  if (fase.value !== 'jugando' || pausada.value) return
+  if (fase.value !== 'jugando' || pausada.value || resultadoFinal.value) return
   controlador?.pausar()
   temporizador.pausar()
   pausada.value = true
@@ -217,7 +272,7 @@ function reanudar(): void {
 
 function reiniciar(): void {
   if (fase.value !== 'jugando') return
-  if (esReto.value) {
+  if (esReto.value && !esDuelo.value) {
     mostrar({
       tipo: 'info',
       titulo: 'El reto no se reinicia',
@@ -227,6 +282,7 @@ function reiniciar(): void {
   }
   controlador?.reiniciar()
   imagenesEncontradas.length = 0
+  prepararEstadoPartida()
   prepararMarcador()
   temporizador.reiniciar()
   temporizador.iniciar()
@@ -268,12 +324,34 @@ onBeforeUnmount(() => {
       :racha="juego.racha"
       :silenciado="silenciado"
       :musica-silenciada="musicaSilenciada"
+      :mostrar-poderes="!esDuelo"
+      :vistazo-disponible="poderesActivos && usosVistazo === 0"
+      :pista-disponible="poderesActivos && usosPista === 0"
       @volver="salir"
       @pausar="pausar"
       @reiniciar="reiniciar"
       @alternar-sonido="alternarSonido"
       @alternar-musica="alternarMusica"
+      @vistazo="usarVistazo"
+      @pista="usarPista"
     />
+
+    <div
+      v-if="esDuelo && fase === 'jugando'"
+      class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 bg-tarjeta/60 px-4 py-2 text-sm"
+      role="status"
+      aria-live="polite"
+    >
+      <p class="font-bold text-amarillo">Turno de {{ NOMBRES_JUGADORES[turnoDuelo - 1] }}</p>
+      <p>
+        {{ NOMBRES_JUGADORES[0] }}:
+        <span class="font-bold tabular-nums">{{ paresDuelo[0] }}</span> pares
+      </p>
+      <p>
+        {{ NOMBRES_JUGADORES[1] }}:
+        <span class="font-bold tabular-nums">{{ paresDuelo[1] }}</span> pares
+      </p>
+    </div>
 
     <div class="relative flex flex-1 items-center justify-center p-2 md:p-4">
       <div
@@ -306,5 +384,25 @@ onBeforeUnmount(() => {
     </div>
 
     <ModalPausa :abierto="pausada" @reanudar="reanudar" @reiniciar="reiniciar" @salir="salir" />
+
+    <Modal :abierto="resultadoFinal !== null" titulo="Resultado del duelo" @cerrar="salir">
+      <div v-if="resultadoFinal" class="flex flex-col gap-4">
+        <p class="text-2xl font-extrabold">
+          <template v-if="resultadoFinal.ganador">
+            ¡Gana {{ NOMBRES_JUGADORES[resultadoFinal.ganador - 1] }}!
+          </template>
+          <template v-else>¡Empate!</template>
+        </p>
+        <p class="text-texto/80 tabular-nums">
+          {{ NOMBRES_JUGADORES[0] }}: {{ resultadoFinal.paresJugador1 }} pares ·
+          {{ NOMBRES_JUGADORES[1] }}: {{ resultadoFinal.paresJugador2 }} pares
+        </p>
+        <p class="text-sm text-texto/60">El duelo no se guarda en el ranking.</p>
+        <div class="flex flex-wrap gap-3">
+          <BotonBase @click="reiniciar">Jugar otra vez</BotonBase>
+          <BotonBase variante="fantasma" @click="salir">Volver al menú</BotonBase>
+        </div>
+      </div>
+    </Modal>
   </div>
 </template>

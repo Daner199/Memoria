@@ -15,6 +15,9 @@ export interface DatosPartida {
   paresEncontrados: number
   tiempoSegundos: number
   rachaMaxima: number
+  /** Veces que se usó Vistazo (0 o 1) y Pista (0 o 1). */
+  usosVistazo: number
+  usosPista: number
   /** true si la partida es el reto del día (solo cuenta una vez por día). */
   esReto: boolean
   /** Ids de las imágenes que el jugador encontró (para el álbum). */
@@ -108,7 +111,8 @@ async function guardarDentroDeTransaccion(
   if (datos.paresEncontrados > paresTotales) {
     throw new ErrorApp(400, 'La partida tiene más pares de los que caben en ese tablero.')
   }
-  if (datos.intentos < datos.paresEncontrados) {
+  // La Pista revela un par sin contar intento, por eso se descuenta de la regla.
+  if (datos.intentos < datos.paresEncontrados - datos.usosPista) {
     throw new ErrorApp(400, 'Los intentos no pueden ser menos que los pares encontrados.')
   }
   if (datos.rachaMaxima > datos.paresEncontrados) {
@@ -149,6 +153,8 @@ async function guardarDentroDeTransaccion(
     intentos: datos.intentos,
     rachaMaxima: datos.rachaMaxima,
     tiempoSegundos: datos.tiempoSegundos,
+    vistazos: datos.usosVistazo,
+    pistas: datos.usosPista,
   })
   const estrellas = ganada ? calcularEstrellas(paresTotales, datos.intentos) : 0
 
@@ -168,8 +174,9 @@ async function guardarDentroDeTransaccion(
   try {
     const resultado = await cliente.query<{ id_partida: number; fecha: Date }>(
       `INSERT INTO partida (id_usuario, id_tema, id_dificultad, intentos, pares_encontrados,
-                            tiempo_segundos, racha_maxima, puntaje, estrellas, completada, reto_fecha)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                            tiempo_segundos, racha_maxima, puntaje, estrellas, completada, reto_fecha,
+                            usos_vistazo, usos_pista)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
        RETURNING id_partida, fecha`,
       [
         usuario.id,
@@ -183,6 +190,8 @@ async function guardarDentroDeTransaccion(
         estrellas,
         ganada,
         fechaReto,
+        datos.usosVistazo,
+        datos.usosPista,
       ],
     )
     filasPartida = resultado.rows
@@ -214,6 +223,7 @@ async function guardarDentroDeTransaccion(
       pares: paresTotales,
       tiempoSegundos: datos.tiempoSegundos,
       rachaMaxima: datos.rachaMaxima,
+      usoPoderes: datos.usosVistazo + datos.usosPista > 0,
     },
     {
       victoriasPrevias: filasVictorias[0]?.victorias ?? 0,

@@ -18,6 +18,8 @@ const errorCarga = ref('')
 const categorias = ref<CategoriaApi[]>([])
 const dificultades = ref<DificultadApi[]>([])
 const dificultadElegida = ref('facil')
+/** Duelo local: dos jugadores por turnos en el mismo equipo (no se guarda en el ranking). */
+const duelo = ref(false)
 
 async function cargar(): Promise<void> {
   cargando.value = true
@@ -38,6 +40,7 @@ function elegirTema(codigoTema: string): void {
   void router.push({
     name: 'juego',
     params: { tema: codigoTema, dificultad: dificultadElegida.value },
+    query: duelo.value ? { duelo: '1' } : undefined,
   })
 }
 
@@ -58,6 +61,12 @@ onMounted(() => {
         v-model="dificultadElegida"
         :dificultades="dificultades"
       />
+      <label
+        class="inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2"
+      >
+        <input v-model="duelo" type="checkbox" class="size-5 accent-amarillo" />
+        <span class="font-semibold">Duelo local (2 jugadores, por turnos)</span>
+      </label>
     </header>
 
     <Cargando v-if="cargando" variante="skeleton" :lineas="4" alto="h-40" />

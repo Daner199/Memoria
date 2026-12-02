@@ -29,6 +29,18 @@ export const esquemaPartida = z.object({
     .number({ error: 'La racha debe ser un número.' })
     .int({ error: 'La racha debe ser un número entero.' })
     .min(0, { error: 'La racha no puede ser negativa.' }),
+  usosVistazo: z
+    .number({ error: 'El uso de Vistazo debe ser un número.' })
+    .int({ error: 'El uso de Vistazo debe ser un número entero.' })
+    .min(0)
+    .max(1, { error: 'Vistazo solo se puede usar una vez por partida.' })
+    .default(0),
+  usosPista: z
+    .number({ error: 'El uso de Pista debe ser un número.' })
+    .int({ error: 'El uso de Pista debe ser un número entero.' })
+    .min(0)
+    .max(1, { error: 'Pista solo se puede usar una vez por partida.' })
+    .default(0),
   esReto: z.boolean({ error: 'Indica si la partida es el reto del día.' }).default(false),
   imagenesEncontradas: z
     .array(

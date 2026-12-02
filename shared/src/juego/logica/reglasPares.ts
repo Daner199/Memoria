@@ -127,3 +127,34 @@ export function ocultarCartasFalladas(estado: EstadoJuego): EstadoJuego {
     bloqueado: false,
   }
 }
+
+/**
+ * Poder Pista (Módulo 10C): revela un par que todavía no se ha encontrado, sin contar como intento.
+ * Solo se puede usar cuando el tablero no está bloqueado y ninguna carta está volteada en el turno.
+ * Las dos cartas del par quedan emparejadas, suma un par y no cambia la racha ni los intentos.
+ */
+export function revelarPar(estado: EstadoJuego): ResultadoAccion {
+  if (estado.bloqueado || estado.primeraCarta !== null) {
+    return { estado, eventos: [] }
+  }
+
+  const ocultas = estado.cartas.filter((carta) => carta.estado === 'boca_abajo')
+  const candidata = ocultas.find(
+    (carta) => ocultas.filter((otra) => otra.idPar === carta.idPar).length === 2,
+  )
+  if (!candidata) {
+    return { estado, eventos: [] }
+  }
+
+  const cartas = estado.cartas.map((carta) =>
+    carta.idPar === candidata.idPar ? { ...carta, estado: 'emparejada' as const } : carta,
+  )
+  const pares = estado.pares + 1
+  const eventos: EventoJuego[] = [
+    { tipo: 'pair-found', idPar: candidata.idPar, datoCurioso: candidata.imagen.datoCurioso },
+  ]
+  if (pares === estado.cartas.length / 2) {
+    eventos.push({ tipo: 'game-won' })
+  }
+  return { estado: { ...estado, cartas, pares }, eventos }
+}

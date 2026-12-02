@@ -3,6 +3,8 @@
 <script setup lang="ts">
 import {
   IconArrowLeft,
+  IconBulb,
+  IconEye,
   IconMusic,
   IconMusicCancel,
   IconPlayerPause,
@@ -20,6 +22,10 @@ defineProps<{
   racha: number
   silenciado: boolean
   musicaSilenciada: boolean
+  /** Los poderes solo aparecen en partidas normales y en el reto. */
+  mostrarPoderes?: boolean
+  vistazoDisponible?: boolean
+  pistaDisponible?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -28,6 +34,8 @@ const emit = defineEmits<{
   reiniciar: []
   alternarSonido: []
   alternarMusica: []
+  vistazo: []
+  pista: []
 }>()
 </script>
 
@@ -67,6 +75,28 @@ const emit = defineEmits<{
     </dl>
 
     <div class="flex items-center gap-1">
+      <template v-if="mostrarPoderes">
+        <button
+          type="button"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-2 text-sm hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+          :disabled="!vistazoDisponible"
+          title="Vistazo: ve todas las cartas 1 segundo (−30 puntos, una vez)"
+          @click="emit('vistazo')"
+        >
+          <IconEye :size="18" aria-hidden="true" />
+          <span>Vistazo</span>
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-2 text-sm hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+          :disabled="!pistaDisponible"
+          title="Pista: revela un par sin contar intento (−50 puntos, una vez)"
+          @click="emit('pista')"
+        >
+          <IconBulb :size="18" aria-hidden="true" />
+          <span>Pista</span>
+        </button>
+      </template>
       <button
         type="button"
         class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10"

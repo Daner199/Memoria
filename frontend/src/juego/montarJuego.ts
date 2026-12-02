@@ -16,6 +16,7 @@ export interface OpcionesJuego {
   imagenes: readonly ImagenTema[]
   /** Semilla opcional del tablero (reto diario). */
   semilla?: number
+  modoDuelo?: boolean
 }
 
 export interface ControladorJuego {
@@ -24,6 +25,10 @@ export interface ControladorJuego {
   pausar(): void
   reanudar(): void
   reiniciar(): void
+  /** Poder Vistazo. Devuelve false si no se puede usar en este momento. */
+  vistazo(): boolean
+  /** Poder Pista. Devuelve false si no se puede usar en este momento. */
+  pista(): boolean
   destruir(): void
 }
 
@@ -49,6 +54,7 @@ export function montarJuego(opciones: OpcionesJuego): ControladorJuego {
     imagenes: opciones.imagenes,
     canal,
     semilla: opciones.semilla,
+    modoDuelo: opciones.modoDuelo,
   }
   juego.registry.set(CLAVE_CONTEXTO, contexto)
 
@@ -75,6 +81,8 @@ export function montarJuego(opciones: OpcionesJuego): ControladorJuego {
     pausar: () => escenaTablero()?.pausar(),
     reanudar: () => escenaTablero()?.reanudar(),
     reiniciar: () => escenaTablero()?.reiniciarPartida(),
+    vistazo: () => escenaTablero()?.usarVistazo() ?? false,
+    pista: () => escenaTablero()?.usarPista() ?? false,
     destruir: () => {
       observador.disconnect()
       window.removeEventListener(EVENTO_TRANSICION_TERMINADA, recalcular)

@@ -11,6 +11,8 @@ export interface EventosJuego {
     racha: number
     pares: number
   }
+  /** Solo en el duelo local: de quién es el turno y los pares de cada jugador. */
+  'turno-cambiado': { jugador: 1 | 2; paresJugador1: number; paresJugador2: number }
   'game-won': {
     intentos: number
     pares: number
@@ -30,6 +32,7 @@ export class CanalJuego {
     'card-flipped': new Set(),
     'pair-found': new Set(),
     'game-won': new Set(),
+    'turno-cambiado': new Set(),
   }
 
   /** Suscribe un oyente. Devuelve una función para cancelar la suscripción. */

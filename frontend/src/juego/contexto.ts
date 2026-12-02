@@ -12,6 +12,8 @@ export interface ContextoJuego {
   canal: CanalJuego
   /** Si viene, el tablero se genera con esta semilla (reto diario: mismas cartas para todos). */
   semilla?: number
+  /** Duelo local: dos jugadores por turnos, sin guardar la partida. */
+  modoDuelo?: boolean
 }
 
 export const CLAVE_CONTEXTO = 'contextoJuego'

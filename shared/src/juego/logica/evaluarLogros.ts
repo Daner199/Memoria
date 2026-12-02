@@ -22,6 +22,8 @@ export interface ResultadoPartida {
   pares: number
   tiempoSegundos: number
   rachaMaxima: number
+  /** true si usó Vistazo o Pista: no cuenta para memoria perfecta ni relámpago. */
+  usoPoderes?: boolean
 }
 
 export interface HistorialJugador {
@@ -44,10 +46,15 @@ export function evaluarLogros(
   if (partida.ganada && historial.victoriasPrevias === 0) {
     logros.push('primera_victoria')
   }
-  if (partida.ganada && partida.intentos === partida.pares) {
+  if (partida.ganada && !partida.usoPoderes && partida.intentos === partida.pares) {
     logros.push('memoria_perfecta')
   }
-  if (partida.ganada && partida.codigoDificultad === 'facil' && partida.tiempoSegundos < 30) {
+  if (
+    partida.ganada &&
+    !partida.usoPoderes &&
+    partida.codigoDificultad === 'facil' &&
+    partida.tiempoSegundos < 30
+  ) {
     logros.push('relampago')
   }
   if (partida.rachaMaxima >= 5) {

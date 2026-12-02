@@ -7,6 +7,9 @@ import {
   crearAzarConSemilla,
   crearEstadoJuego,
   generarTablero,
+  revelarPar,
+  siguienteTurno,
+  type Jugador,
   ocultarCartasFalladas,
   voltearCarta,
   type EstadoJuego,
@@ -14,6 +17,7 @@ import {
 import { ALTO_JUEGO, ANCHO_JUEGO } from '../configuracionPhaser'
 import { CLAVE_ESCENA_TABLERO, leerContexto, type ContextoJuego } from '../contexto'
 import { calcularDisenoTablero } from '../entidades/disenoTablero'
+import type { Carta } from '../entidades/Carta'
 import { TableroVisual } from '../entidades/Tablero'
 import { reproducirSonido } from '../sonidos'
 import { CLAVE_REVERSO } from './EscenaBoot'
@@ -41,6 +45,9 @@ export class EscenaTablero extends Phaser.Scene {
   private bloqueadaPorReparto = true
   private segundosJugados = 0
   private globo: Phaser.GameObjects.Container | null = null
+  /** Duelo local: de quién es el turno y cuántos pares lleva cada jugador. */
+  private turno: Jugador = 1
+  private paresDuelo: [number, number] = [0, 0]
 
   constructor() {
     super('EscenaTablero')
@@ -53,6 +60,8 @@ export class EscenaTablero extends Phaser.Scene {
     this.pausada = false
     this.bloqueadaPorReparto = true
     this.segundosJugados = 0
+    this.turno = 1
+    this.paresDuelo = [0, 0]
     // Con "reducir animaciones", el tablero se mueve más rápido (menos tiempo de giro y de reparto).
     this.tweens.timeScale = document.documentElement.classList.contains('reducir-animaciones')
       ? 6
@@ -138,6 +147,56 @@ export class EscenaTablero extends Phaser.Scene {
   }
 
   /**
+   * Poder Vistazo: muestra todas las cartas que siguen boca abajo durante 1 segundo.
+   * No cambia el estado de la partida. Solo se usa entre turnos (sin carta volteada).
+   */
+  usarVistazo(): boolean {
+    const estadoActual = this.estado
+    const tablero = this.tablero
+    if (!estadoActual || !tablero || this.pausada || this.bloqueadaPorReparto) return false
+    if (estadoActual.bloqueado || estadoActual.primeraCarta !== null) return false
+
+    const ocultas = estadoActual.cartas
+      .filter((carta) => carta.estado === 'boca_abajo')
+      .map((carta) => tablero.obtener(carta.id))
+      .filter((visual): visual is Carta => visual !== undefined)
+    if (ocultas.length === 0) return false
+
+    this.bloqueadaPorReparto = true
+    for (const visual of ocultas) void visual.voltear()
+    this.time.delayedCall(1000, () => {
+      for (const visual of ocultas) void visual.ocultar()
+      this.bloqueadaPorReparto = false
+    })
+    return true
+  }
+
+  /**
+   * Poder Pista: revela un par que falta, sin contar intento (ver revelarPar en la lógica).
+   */
+  usarPista(): boolean {
+    const contexto = this.contexto
+    const estadoActual = this.estado
+    const tablero = this.tablero
+    if (!contexto || !estadoActual || !tablero) return false
+    if (this.pausada || this.bloqueadaPorReparto) return false
+
+    const { estado: nuevoEstado, eventos } = revelarPar(estadoActual)
+    if (nuevoEstado === estadoActual) return false
+    this.estado = nuevoEstado
+
+    const parEncontrado = eventos.find((evento) => evento.tipo === 'pair-found')
+    if (parEncontrado?.tipo === 'pair-found') {
+      for (const carta of tablero.delPar(parEncontrado.idPar)) void carta.voltear()
+      this.mostrarPar(tablero, parEncontrado.idPar, contexto)
+    }
+    if (eventos.some((evento) => evento.tipo === 'game-won')) {
+      this.terminarPartida(nuevoEstado, contexto)
+    }
+    return true
+  }
+
+  /**
    * Voltea la carta con ese id, si la regla lo permite.
    * Lo llaman los clics de Phaser y, si hace falta, otros controles de la pantalla.
    */
@@ -196,6 +255,11 @@ export class EscenaTablero extends Phaser.Scene {
     })
 
     // El globo dice "¡Ahí está!" y el dato curioso; si el tema no tiene datos (genéricos), dice el nombre.
+    if (contexto.modoDuelo) {
+      this.paresDuelo[this.turno - 1] += 1
+      this.emitirTurno(contexto)
+    }
+
     const datos = estado.cartas.find((c) => c.idPar === idPar)
     const texto = datos
       ? `¡Ahí está! ${datos.imagen.datoCurioso ?? `Es ${datos.imagen.nombreMostrar}.`}`
@@ -216,7 +280,7 @@ export class EscenaTablero extends Phaser.Scene {
     const estrellas = calcularEstrellas(paresTotales, estado.intentos)
 
     reproducirSonido('victoria')
-    this.scene.launch('EscenaResultado', { estrellas })
+    if (!contexto.modoDuelo) this.scene.launch('EscenaResultado', { estrellas })
 
     contexto.canal.emit('game-won', {
       intentos: estado.intentos,
@@ -242,6 +306,19 @@ export class EscenaTablero extends Phaser.Scene {
       this.estado = ocultarCartasFalladas(this.estado)
       void a.ocultar()
       void b.ocultar()
+      if (this.contexto?.modoDuelo) {
+        this.turno = siguienteTurno(this.turno)
+        this.emitirTurno(this.contexto)
+      }
+    })
+  }
+
+  /** Avisa a Vue de quién tiene el turno y cómo van los pares en el duelo. */
+  private emitirTurno(contexto: ContextoJuego): void {
+    contexto.canal.emit('turno-cambiado', {
+      jugador: this.turno,
+      paresJugador1: this.paresDuelo[0],
+      paresJugador2: this.paresDuelo[1],
     })
   }
 

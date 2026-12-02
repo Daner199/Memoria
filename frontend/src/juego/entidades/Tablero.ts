@@ -90,6 +90,11 @@ export class TableroVisual {
     })
   }
 
+  /** Todas las cartas visuales (para el poder Vistazo). */
+  todas(): Carta[] {
+    return [...this.cartasVisuales.values()]
+  }
+
   obtener(idCarta: number): Carta | undefined {
     return this.cartasVisuales.get(idCarta)
   }
