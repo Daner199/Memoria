@@ -65,7 +65,7 @@ const resultados = []
 
 /** Hace clic en cada objetivo y comprueba que la carta que se voltea es la misma que se tocó. */
 async function probar(etiqueta) {
-  await esperar(1800) // termina el reparto
+  await esperar(3600) // termina la cuenta 3-2-1 (3 s) y el reparto
   const cartas = (await depuracion()).cartas
   for (const objetivo of objetivos(cartas)) {
     const antes = new Set(
