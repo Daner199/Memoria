@@ -90,16 +90,16 @@ Elige fotos **luminosas, con el objeto al centro y sin texto encima**.
 |---|---|---|---|
 | salar_uyuni.webp | Salar de Uyuni | salar de uyuni | Es el desierto de sal más grande del mundo. |
 | lago_titicaca.webp | Lago Titicaca | lake titicaca bolivia | Es el lago navegable más alto del mundo. |
-| isla_del_sol.webp | Isla del Sol | isla del sol bolivia | Según la leyenda inca, allí nacieron el Sol y los primeros incas. |
+| sucre.webp | Sucre, Ciudad Blanca | sucre bolivia white city | Es la capital constitucional de Bolivia. Sus casas blancas le dieron el apodo de Ciudad Blanca. |
 | tiwanaku.webp | Tiwanaku | tiwanaku gate of the sun | Es Patrimonio de la Humanidad, famoso por la Puerta del Sol. |
 | samaipata.webp | Fuerte de Samaipata | el fuerte de samaipata | Es una enorme roca tallada por culturas antiguas. |
-| madidi.webp | Parque Madidi | madidi national park | Es uno de los lugares con más biodiversidad del planeta. |
-| laguna_colorada.webp | Laguna Colorada | laguna colorada | Su color rojo viene de algas y minerales. |
+| rurrenabaque.webp | Rurrenabaque | rurrenabaque bolivia | Es la puerta de entrada al Parque Madidi, a orillas del río Beni. |
+| valle_concepcion.webp | Valle de la Concepción | valle de la concepcion tarija | Es un valle de Tarija, una región famosa por sus viñedos y su vino. |
 | cerro_rico.webp | Cerro Rico de Potosí | cerro rico potosi | Su plata hizo de Potosí una de las ciudades más ricas del mundo colonial. |
 | misiones_chiquitos.webp | Misiones de Chiquitos | jesuit missions chiquitos | Sus templos jesuíticos son Patrimonio de la Humanidad. |
-| valle_de_la_luna.webp | Valle de la Luna | valle de la luna la paz | Sus formaciones de arcilla parecen la superficie de la Luna. |
-| teleferico.webp | Teleférico de La Paz | mi teleferico la paz | Es la red de teleféricos urbanos más grande del mundo. |
-| noel_kempff.webp | Parque Noel Kempff | noel kempff mercado | Es Patrimonio Natural de la Humanidad. |
+| parque_sajama.webp | Parque Sajama | sajama national park | Ahí está el Sajama, la montaña más alta de Bolivia, con 6.542 metros. |
+| cristo_concordia.webp | Cristo de la Concordia | cristo de la concordia cochabamba | Es una de las estatuas de Cristo más altas del mundo: mide unos 34 metros. |
+| reserva_manuripi.webp | Reserva Manuripi | manuripi reserve pando bolivia | Aquí se recolecta la castaña, la nuez de Brasil que crece en el bosque amazónico. |
 
 ### Carpeta `temas/comida_bolivia/`
 (Si no encuentras buenas fotos, **sácalas tú con el celular**: plato al centro, fondo limpio y buena luz.)

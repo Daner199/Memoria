@@ -17,17 +17,17 @@ export const DEPARTAMENTOS = [
 /** Departamento de cada lugar de Bolivia (nombre de archivo → código del departamento). */
 export const DEPARTAMENTO_DE_LUGAR: Readonly<Record<string, string>> = {
   'salar_uyuni.webp': 'potosi',
-  'laguna_colorada.webp': 'potosi',
   'cerro_rico.webp': 'potosi',
   'lago_titicaca.webp': 'la_paz',
-  'isla_del_sol.webp': 'la_paz',
   'tiwanaku.webp': 'la_paz',
-  'madidi.webp': 'la_paz',
-  'valle_de_la_luna.webp': 'la_paz',
-  'teleferico.webp': 'la_paz',
+  'sucre.webp': 'chuquisaca',
+  'parque_sajama.webp': 'oruro',
+  'cristo_concordia.webp': 'cochabamba',
+  'rurrenabaque.webp': 'beni',
+  'valle_concepcion.webp': 'tarija',
+  'reserva_manuripi.webp': 'pando',
   'samaipata.webp': 'santa_cruz',
   'misiones_chiquitos.webp': 'santa_cruz',
-  'noel_kempff.webp': 'santa_cruz',
 }
 
 export interface DepartamentoPasaporte {
